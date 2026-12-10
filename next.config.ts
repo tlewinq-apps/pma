@@ -1,8 +1,19 @@
 import type { NextConfig } from "next";
 
+// The host of APP_URL when it isn't localhost: a tunnel (cloudflared, ngrok) that gives Slack and PostHog a public
+// https address for a copy running on a laptop. Next.js only serves its dev scripts to origins listed here.
+const appHost = (() => {
+  try {
+    const host = new URL(process.env.APP_URL ?? "").hostname;
+    return host && host !== "localhost" ? [host] : [];
+  } catch {
+    return [];
+  }
+})();
+
 const nextConfig: NextConfig = {
   // Dev only: the app on http://127.0.0.1 too, a second cookie jar for trying the demo as a signed-out visitor.
-  allowedDevOrigins: ["127.0.0.1"],
+  allowedDevOrigins: ["127.0.0.1", ...appHost],
   turbopack: {
     rules: {
       "*.css": {
