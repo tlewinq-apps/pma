@@ -38,7 +38,17 @@ Then open http://localhost:3000 and sign in. Running setup again is safe: applie
 
 **GitHub sign-in** is optional; your email and password work without it. Setup offers it (or run `npm run setup -- --github` later): it opens GitHub's "new OAuth App" form already filled in with your Supabase callback URL (`https://<ref>.supabase.co/auth/v1/callback`). You click Register, generate a client secret and paste the Client ID and secret into the terminal. Setup turns GitHub on in your Supabase project, which keeps the secret, and the sign-in page shows the GitHub button from then on. Until then the button stays hidden. GitHub has no API for making OAuth Apps, so this one click is yours.
 
-**Connecting a repository** (for diagnostics and Build it) is a separate GitHub App: `npm run github:app -- dev` registers one on your account the same way.
+**Connecting a repository.** A public GitHub repository connects with no token, under **Settings > Repository**: diagnostics read its code. Private repositories and **Build it** (which opens pull requests) need PMA's GitHub App: `npm run github:app -- dev` registers one on your account the same way, and writes its keys to `.env.local`.
+
+**Connectors on your own machine.** Everything that PMA calls out to works on `localhost`. Anything that has to call PMA back needs a public `https` address, from a deployment or a tunnel:
+
+| Connector | On localhost |
+| --- | --- |
+| Claude, repository, Marver | Works: paste the key or name the repository in **Settings** |
+| Sentry, Granola, PostHog | Works: paste a token or key (PostHog's personal API key; *Sign in with PostHog* needs a public address). Without the 5-minute job a server runs, press **Refresh now** (Granola: **Check for new notes**) on the card for new data |
+| In-app widget, REST API, MCP server | Works |
+| Slack | Needs a public address, then the Slack app ([self-hosting](docs/self-hosting.md)) |
+| Pull request merged → issue shipped | Needs a public address for GitHub's webhook |
 
 To put a copy online for your team (Vercel, the GitHub App, Slack), see [docs/self-hosting.md](docs/self-hosting.md).
 

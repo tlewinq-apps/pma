@@ -34,7 +34,7 @@ export const RETURN_ERRORS: Record<string, string> = {
   wrong_user: "That sign-in was started by someone else. Press Connect again.",
   unknown: "That sign-in didn't start here. Press Connect again.",
   failed: "It didn't finish connecting. Try again in a moment.",
-  not_configured: "Slack isn't set up on this deployment yet. The PMA team adds it.",
+  not_configured: "Slack isn't set up on this copy of PMA yet. Whoever runs it adds the Slack app (docs/self-hosting.md, Slack).",
 };
 
 export type Flash = { tool: ToolKey; ok: boolean; pick?: boolean; error?: string | null } | null;
@@ -196,7 +196,9 @@ function SlackBody({ card, canEdit, returnTo, setNote }: BodyProps<"slack">) {
     if (!canEdit) return null;
     return card.offered
       ? <a href={install} className="inline-flex h-9 w-fit items-center gap-2 btn-ink sheen px-4 text-sm font-medium">{CONNECT.slack}</a>
-      : <p className="text-sm text-muted-foreground">Slack isn&apos;t set up on this deployment yet. The PMA team adds it.</p>;
+      : card.public
+        ? <p className="text-sm text-muted-foreground">Slack isn&apos;t set up on this copy of PMA yet. Whoever runs it adds the Slack app: see Slack in docs/self-hosting.md.</p>
+        : <p className="text-sm text-muted-foreground">Slack needs this copy of PMA at a public https address, so Slack can reach it: deploy it, or run a tunnel and set APP_URL to its address. Then add the Slack app as docs/self-hosting.md describes.</p>;
   }
   // Removed from the workspace, or its token revoked: the only way on is to connect again.
   if (!card.reachable) {
@@ -318,7 +320,8 @@ function PostHogBody({ card, canEdit, returnTo, setNote }: BodyProps<"posthog">)
   const router = useRouter();
   const { send, busy } = useSend();
   const [region, setRegion] = useState<"us" | "eu">(card.region ?? "us");
-  const [withKey, setWithKey] = useState(false);
+  // Without a public address (a copy on localhost) PostHog can't read PMA's sign-in client, so the key is the way in.
+  const [withKey, setWithKey] = useState(!card.signIn);
   const signIn = `/api/posthog/oauth/start?app=${appId}&region=${region}&return=${encodeURIComponent(returnTo)}`;
   const saveKey = async (key: string) => {
     setNote({ text: "Checking the key with PostHog." });
@@ -358,9 +361,10 @@ function PostHogBody({ card, canEdit, returnTo, setNote }: BodyProps<"posthog">)
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {regionPicker}
-          <a href={signIn} className="inline-flex h-9 items-center gap-2 btn-ink sheen px-4 text-sm font-medium">{CONNECT.posthog}</a>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setWithKey((v) => !v)} aria-expanded={withKey}>Use a personal API key instead</Button>
+          {card.signIn && <a href={signIn} className="inline-flex h-9 items-center gap-2 btn-ink sheen px-4 text-sm font-medium">{CONNECT.posthog}</a>}
+          {card.signIn && <Button type="button" size="sm" variant="ghost" onClick={() => setWithKey((v) => !v)} aria-expanded={withKey}>Use a personal API key instead</Button>}
         </div>
+        {!card.signIn && <p className="text-xs text-muted-foreground">Sign in with PostHog needs this copy of PMA at a public https address, so connect it with a personal API key here.</p>}
         {withKey && <SecretForm label="PostHog personal API key" placeholder="phx_..." button="Connect with the key" onSubmit={saveKey} busy={busy} />}
         {withKey && <p className="text-xs text-muted-foreground">Make it in PostHog under Settings, Personal API keys, with read access to projects, queries and error tracking.</p>}
       </div>
@@ -372,7 +376,7 @@ function PostHogBody({ card, canEdit, returnTo, setNote }: BodyProps<"posthog">)
       {canEdit && (
         <div className="flex flex-wrap gap-2">
           {card.state === "connected" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={refresh}>Refresh now</Button>}
-          {card.state === "attention" && <a href={signIn} className="inline-flex h-7 items-center btn-paper px-2.5 text-[0.8rem]">Connect again</a>}
+          {card.state === "attention" && card.signIn && <a href={signIn} className="inline-flex h-7 items-center btn-paper px-2.5 text-[0.8rem]">Connect again</a>}
           <Disconnect name="PostHog" path="/connections/posthog" setNote={setNote} />
         </div>
       )}

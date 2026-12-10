@@ -18,9 +18,9 @@ export type ToolState = "connected" | "attention" | "off";
 
 export type ToolCard =
   | { tool: "claude"; state: ToolState; reason: string | null; last4: string | null; sharedFallback: boolean }
-  | { tool: "slack"; state: ToolState; reason: string | null; offered: boolean; reachable: boolean; team: string | null; channels: SlackStatus["channels"]; needsChannels: boolean; prefix: string; error: string | null }
+  | { tool: "slack"; state: ToolState; reason: string | null; offered: boolean; public: boolean; reachable: boolean; team: string | null; channels: SlackStatus["channels"]; needsChannels: boolean; prefix: string; error: string | null }
   | { tool: "marver"; state: ToolState; reason: string | null; repo: string | null; path: string | null; screens: number | null; flows: number | null; appRepo: string | null }
-  | { tool: "posthog"; state: ToolState; reason: string | null; region: Region | null; project: string | null; auth: "oauth" | "key" | null; pick: PostHogProject[] | null; lastSync: string | null }
+  | { tool: "posthog"; state: ToolState; reason: string | null; signIn: boolean; region: Region | null; project: string | null; auth: "oauth" | "key" | null; pick: PostHogProject[] | null; lastSync: string | null }
   | { tool: "sentry"; state: ToolState; reason: string | null; org: string | null; project: string | null; selfHosted: boolean; pick: { key: string; label: string }[] | null; lastSync: string | null }
   | { tool: "granola"; state: ToolState; reason: string | null; last4: string | null; webhook: boolean; here: boolean; target: string | null; lastSync: string | null };
 
@@ -72,7 +72,7 @@ export async function toolCards(app: App, db: SupabaseClient = serviceDb()): Pro
     { tool: "claude", state: stateOf(claude), reason: reason(claude), last4: claude?.status === "ok" ? s(claude.display.last4) : null, sharedFallback: fallbackAllowed(org) && !!process.env.ANTHROPIC_API_KEY },
     {
       tool: "slack", state: slackState, reason: slackState === "attention" && slack?.status === "ok" ? "Pick or create the two channels to finish." : reason(slack),
-      offered: slackOAuthEnabled(), reachable: slackView?.via === "installation", team: slackView?.team ?? s(slack?.display.team), channels: slackView?.channels ?? [],
+      offered: slackOAuthEnabled(), public: publicUrl(), reachable: slackView?.via === "installation", team: slackView?.team ?? s(slack?.display.team), channels: slackView?.channels ?? [],
       needsChannels: slack?.status === "ok" && !(slackView?.channels.length), prefix: app.slug, error: slackView?.error ?? null,
     },
     {
@@ -81,7 +81,8 @@ export async function toolCards(app: App, db: SupabaseClient = serviceDb()): Pro
     },
     {
       tool: "posthog", state: phPick ? "attention" : stateOf(posthog), reason: phPick ? "Pick the PostHog project for this app to finish." : reason(posthog),
-      region: ph?.region ?? null, project: ph?.project_name ?? null, auth: ph?.auth ?? null, pick: phPick, lastSync: ph?.last_sync_at ?? null,
+      // PostHog fetches this deployment's client document (/oauth/posthog-client.json), which it can't do on localhost.
+      signIn: publicUrl(), region: ph?.region ?? null, project: ph?.project_name ?? null, auth: ph?.auth ?? null, pick: phPick, lastSync: ph?.last_sync_at ?? null,
     },
     {
       tool: "sentry", state: scPick ? "attention" : stateOf(sentry), reason: scPick ? "Pick the Sentry project for this app to finish." : reason(sentry),
