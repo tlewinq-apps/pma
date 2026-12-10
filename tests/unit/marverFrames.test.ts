@@ -33,9 +33,9 @@ describe("parseFrame", () => {
   it("keeps styles from the style table, text the way React reads it, and the flow links", () => {
     const p = parseFrame(frameSrc("friends/list"));
     expect(p.root.style).toMatchObject({ boxSizing: "border-box", width: 390, display: "flex", flexDirection: "column" });
-    expect(frameText(p.root)).toContain("Tap a friend to see how your charts get along.");
-    expect(gotoLabel(parseFrame(frameSrc("today/index")).root, "friends/list")).toBe("Compare with a friend");
-    expect(gotoLabel(p.root, "compatibility/match")).toBe("Leo Martins");
+    expect(frameText(p.root)).toContain("This week's distance");
+    expect(gotoLabel(parseFrame(frameSrc("today/index")).root, "friends/list")).toBe("Challenge a friend");
+    expect(gotoLabel(p.root, "challenge/head-to-head")).toBe("L Leo Martins Training for a 10K 24.1 km");
   });
   it("refuses anything that would have to run: imports, hooks, loops, conditions and components", () => {
     const refuse = (src: string, why: RegExp) => expect(() => parseFrame(src)).toThrow(why);
@@ -80,11 +80,11 @@ describe("flow boards", () => {
     expect(b).toMatchObject({ board: "flow-x", title: "X", frames: ["a/a", "b/b"] });
     expect(parseFlowBoard("design/boards/pma-ab12.json", { nodes: [{ frame: "a/a" }] })).toBeNull();
   });
-  it("finds the canvas's four flows, and picks Compare with a friend for the Friends screen", async () => {
+  it("finds the canvas's four flows, and picks Challenge a friend for the Friends screen", async () => {
     const flows = await readFlowBoards(fixtureReader(), "design", new Set(FRAMES.map((f) => f.id)));
-    expect(flows.map((f) => f.board).sort()).toEqual(["flow-compare-with-a-friend", "flow-fix-birth-details", "flow-set-up-your-chart", "flow-start-a-trial"]);
-    expect(pickFlow(flows, "friends/list", ["friends/list"])?.board).toBe("flow-compare-with-a-friend");
-    expect(pickFlow(flows, "today/index", ["plus/upgrade", "today/index"])?.board).toBe("flow-start-a-trial");
+    expect(flows.map((f) => f.board).sort()).toEqual(["flow-challenge-a-friend", "flow-change-your-plan", "flow-set-up-your-plan", "flow-start-a-trial"]);
+    expect(pickFlow(flows, "friends/list", ["friends/list"])?.board).toBe("flow-challenge-a-friend");
+    expect(pickFlow(flows, "today/index", ["plus/paywall", "today/index"])?.board).toBe("flow-start-a-trial");
     expect(pickFlow(flows, "settings/appearance", [])).toBeNull();
   });
 });
@@ -167,28 +167,28 @@ describe("mock runner with the design agent", () => {
 describe("full flow", () => {
   const started = new Date(Date.now() - 1000).toISOString();
   const flow: DraftFlow = {
-    status: "ready", board: "flow-compare-with-a-friend", title: "Compare with a friend", started_at: started, current: ["today/index", "friends/list", "compatibility/match"],
+    status: "ready", board: "flow-challenge-a-friend", title: "Challenge a friend", started_at: started, current: ["today/index", "friends/list", "challenge/head-to-head"],
     steps: [
       { current: "today/index", frame_id: "today/index", change: "same", title: "Today", caption: "" },
       { current: "friends/list", frame_id: "friends/list", change: "changed", title: "Friends", caption: "Compare on", source: proposed },
       { current: null, frame_id: "friends/compare-sheet", change: "new", title: "Compare sheet", caption: "Pick a friend", source: proposed },
-      { current: "compatibility/match", frame_id: "compatibility/match", change: "same", title: "Compatibility", caption: "" },
+      { current: "challenge/head-to-head", frame_id: "challenge/head-to-head", change: "same", title: "Challenge", caption: "" },
     ],
   };
-  const screens = new Map(["today/index", "friends/list", "compatibility/match"].map((id) => [id, { title: id, source: frameSrc(id) }]));
+  const screens = new Map(["today/index", "friends/list", "challenge/head-to-head"].map((id) => [id, { title: id, source: frameSrc(id) }]));
   it("lines today's steps up over the proposed ones, with a gap over a new screen and the taps between", () => {
     const v = buildFlowView(flow, screens, Date.now(), null);
     expect(v.columns.map((c) => [c.current?.frame_id ?? null, c.proposed?.frame_id, c.proposed?.change])).toEqual([
-      ["today/index", "today/index", "same"], ["friends/list", "friends/list", "changed"], [null, "friends/compare-sheet", "new"], ["compatibility/match", "compatibility/match", "same"],
+      ["today/index", "today/index", "same"], ["friends/list", "friends/list", "changed"], [null, "friends/compare-sheet", "new"], ["challenge/head-to-head", "challenge/head-to-head", "same"],
     ]);
-    expect(v.columns[1].tapCurrent).toBe("Compare with a friend");
-    expect(v.columns[3].tapCurrent).toBe("Leo Martins");
+    expect(v.columns[1].tapCurrent).toBe("Challenge a friend");
+    expect(v.columns[3].tapCurrent).toBe("L Leo Martins Training for a 10K 24.1 km");
     expect(v.columns.every((c) => c.proposed?.frame)).toBe(true);
     expect(v.summary).toBe("4 steps: 1 changed, 1 new");
   });
   it("shows today's steps while the plan is still being written, and calls a lost run failed", () => {
     const v = buildFlowView({ ...flow, status: "drafting", steps: [] }, screens, Date.now(), null);
-    expect(v.columns.map((c) => [c.current?.frame_id, c.proposed])).toEqual([["today/index", null], ["friends/list", null], ["compatibility/match", null]]);
+    expect(v.columns.map((c) => [c.current?.frame_id, c.proposed])).toEqual([["today/index", null], ["friends/list", null], ["challenge/head-to-head", null]]);
     expect(flowState({ ...flow, status: "drafting" }, Date.parse(started) + FLOW_STALE_MS + 1)).toBe("failed");
     expect(flowSummary([{ change: "same" }])).toBe("1 step");
   });
@@ -216,5 +216,15 @@ describe("Slack", () => {
     expect(json).toContain("https://v.app/issues/x?flow=1");
     expect(activitySteps({ kind: "flow_ready", payload: { draft_id: draftId } }, "PMA")).toEqual([{ kind: "flow", draftId }]);
     expect(activitySteps({ kind: "flow_requested", payload: { flow: "Compare with a friend" } }, "Thomas")[0]).toMatchObject({ kind: "text" });
+  });
+});
+
+describe("ticks in frames", () => {
+  it("draws tick characters as an SVG, since no bundled font has them, and leaves other text alone", async () => {
+    const { withTicks } = await import("@/components/marver/FrameView");
+    expect(withTicks("Birth place saved")).toBe("Birth place saved");
+    const parts = withTicks("✓ Saved. Nothing else changed.") as { type: unknown }[];
+    expect(Array.isArray(parts)).toBe(true);
+    expect(parts.map((p) => (typeof p.type === "string" ? p.type : "Tick"))).toEqual(["Tick", "span"]);
   });
 });

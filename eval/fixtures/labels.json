@@ -1,16 +1,16 @@
 [
   {
     "source": "call",
-    "match": "it arrives at three in the morning",
+    "match": "they arrive at three in the morning",
     "type": "bug",
-    "issue": "push-wrong-time",
+    "issue": "reminder-wrong-time",
     "screen": "settings"
   },
   {
     "source": "call",
-    "match": "my birth time went back to twelve noon",
+    "match": "my training days went back to every day of the week",
     "type": "bug",
-    "issue": "birth-time-reset",
+    "issue": "plan-days-reset",
     "screen": "onboarding"
   },
   {
@@ -22,28 +22,28 @@
   },
   {
     "source": "slack",
-    "match": "comparing with a friend takes way too many taps",
+    "match": "starting a challenge with a friend takes way too many taps",
     "type": "streamline",
-    "issue": "compare-steps",
+    "issue": "challenge-steps",
     "screen": "friends"
   },
   {
     "source": "slack",
-    "match": "does anyone actually know what Rising means",
+    "match": "does anyone actually know what Training load means",
     "type": "streamline",
-    "issue": "chart-terms",
-    "screen": "chart"
+    "issue": "stats-terms",
+    "screen": "progress"
   },
   {
     "source": "slack",
     "match": "the image cuts off the bottom",
     "type": "bug",
     "issue": "share-image-cropped",
-    "screen": "chart"
+    "screen": "progress"
   },
   {
     "source": "slack",
-    "match": "the daily reading is the best part of my morning",
+    "match": "the streak is the best part of my morning",
     "type": "praise",
     "issue": null,
     "screen": "today"
@@ -52,7 +52,7 @@
     "source": "email",
     "match": "I couldn't find any way to say so",
     "type": "streamline",
-    "issue": "unknown-birth-time",
+    "issue": "no-race-option",
     "screen": "onboarding"
   },
   {
@@ -64,35 +64,35 @@
   },
   {
     "source": "email",
-    "match": "I'd love to save a compatibility reading",
+    "match": "I'd love to restart a challenge with the same friend",
     "type": "add_on",
-    "issue": "compat-save",
-    "screen": "compatibility"
+    "issue": "repeat-challenge",
+    "screen": "challenge"
   },
   {
     "source": "note",
-    "match": "the journal only lists entries by date",
+    "match": "past workouts are only listed by date",
     "type": "add_on",
-    "issue": "journal-moon-filter",
-    "screen": "journal"
+    "issue": "find-long-runs",
+    "screen": "workout"
   },
   {
     "source": "note",
-    "match": "asked for a reminder on the evening of each full moon",
+    "match": "asked for a way to keep her streak on a planned rest day",
     "type": "new_feature",
-    "issue": "full-moon-reminders",
-    "screen": "journal"
+    "issue": "streak-freeze",
+    "screen": "today"
   },
   {
     "source": "note",
-    "match": "nobody could say what the houses mean",
+    "match": "nobody could say what VO2 max means",
     "type": "streamline",
-    "issue": "chart-terms",
-    "screen": "chart"
+    "issue": "stats-terms",
+    "screen": "progress"
   },
   {
     "source": "note",
-    "match": "the moon phase on Today is the first thing they check every morning",
+    "match": "the weekly distance bar on Today is the first thing they check every morning",
     "type": "praise",
     "issue": null,
     "screen": "today"

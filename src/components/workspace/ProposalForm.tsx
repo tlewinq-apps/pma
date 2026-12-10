@@ -5,7 +5,7 @@ import { checkOf, writePlaceholder } from "@/lib/diagnosis/checks";
 
 type Props = {
   mode: "edit" | "create"; type: string; initial: string;
-  /** The demo app's examples are about Celeste; any other app gets examples that fit any product. */
+  /** The demo app's examples are about Pacely; any other app gets examples that fit any product. */
   demo: boolean;
   /** The screen a new proposal is mocked up on, for the hint under the box. */
   screen: string | null;

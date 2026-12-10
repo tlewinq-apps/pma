@@ -5,6 +5,14 @@ import type { IssueType } from "@/lib/types";
 import { startTour } from "@/lib/tour/steps";
 import { readTour, writeTour } from "./tourStore";
 
+/** Starts the tour once, without a button: a public demo visitor's first look at the Desk. */
+export function TourAutoStart({ id, title, type }: { id: string; title: string; type: IssueType }) {
+  useEffect(() => {
+    if (!readTour()) writeTour(startTour({ id, title, type }));
+  }, [id, title, type]);
+  return null;
+}
+
 /** Start here's tour button. A first sign-in lands on /welcome?tour=1, which starts it once; the button restarts it. */
 export function TourStart({ id, title, type, auto }: { id: string; title: string; type: IssueType; auto: boolean }) {
   useEffect(() => {

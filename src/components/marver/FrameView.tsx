@@ -62,12 +62,32 @@ function clean(style: FrameNode["style"]): CSSProperties {
   return out as CSSProperties;
 }
 
+/** Tick characters. No bundled font has them, and satori would fetch one at render time (and fail offline), so they are drawn. */
+const TICKS = /([\u2713\u2714\u2705\u2611])/;
+/** Satori needs pixel sizes and doesn't resolve currentColor, so both come from the text's style. */
+type Ink = { size?: number; color?: string };
+/** A tick drawn with two borders of a rotated box: no font or SVG, so satori and browsers draw the same thing. */
+const Tick = ({ size = 16, color = "#000000" }: Ink) => (
+  <span aria-hidden style={{ display: "flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    <span style={{ display: "flex", width: Math.round(size * 0.32), height: Math.round(size * 0.6), borderRight: `${Math.max(2, Math.round(size / 7))}px solid ${color}`, borderBottom: `${Math.max(2, Math.round(size / 7))}px solid ${color}`, transform: "translateY(-12%) rotate(45deg)" }} />
+  </span>
+);
+/** Frame text with any tick characters drawn as an SVG tick. Plain strings come back unchanged. */
+export function withTicks(text: string, ink: Ink = {}): ReactNode {
+  if (!TICKS.test(text)) return text;
+  return text.split(TICKS).filter(Boolean).map((part, i) => (TICKS.test(part) ? <Tick key={i} {...ink} /> : <span key={i} style={{ display: "flex", whiteSpace: "pre" }}>{part}</span>));
+}
+const inkOf = (s: CSSProperties, inherited: Ink): Ink => ({
+  size: typeof s.fontSize === "number" ? s.fontSize : inherited.size,
+  color: typeof s.color === "string" ? s.color : inherited.color,
+});
+
 const isInline = (c: FrameChild) => typeof c === "string" || !BLOCK.has(c.tag);
 const isMarked = (n: FrameNode) => n.attrs["data-pma"] === "new" || n.attrs["data-pma"] === "changed";
 const ring = (s: CSSProperties) => ({ ...s, boxShadow: s.boxShadow ? `0 0 0 2px ${MARK}, ${s.boxShadow}` : `0 0 0 2px ${MARK}` });
 
 /** `marks` rings what a proposal added or changed; only the outermost marked element is ringed, not its contents. */
-type Opts = { marks: boolean };
+type Opts = { marks: boolean; ink?: Ink };
 
 function field(n: FrameNode, style: CSSProperties, key: number | undefined, ringed: boolean): ReactElement {
   const type = typeof n.attrs.type === "string" ? n.attrs.type : "text";
@@ -81,7 +101,7 @@ function field(n: FrameNode, style: CSSProperties, key: number | undefined, ring
   const value = valueOf(n.attrs.value) ?? valueOf(n.attrs.defaultValue) ?? (option && typeof option !== "string" ? option.children.filter((c) => typeof c === "string").join(" ") : null);
   const text = value ?? valueOf(n.attrs.placeholder) ?? "";
   const box: CSSProperties = { ...style, flexDirection: "row", alignItems: n.tag === "textarea" ? "flex-start" : "center", overflow: "hidden", whiteSpace: n.tag === "textarea" ? "normal" : "nowrap" };
-  return <div key={key} style={box}><span style={{ display: "flex", color: value ? undefined : "#757575" }}>{text}</span></div>;
+  return <div key={key} style={box}><span style={{ display: "flex", alignItems: "center", color: value ? undefined : "#757575" }}>{withTicks(text, inkOf(style, {}))}</span></div>;
 }
 
 function node(n: FrameNode, o: Opts, parentFlex: boolean, key?: number): ReactElement | null {
@@ -105,14 +125,17 @@ function node(n: FrameNode, o: Opts, parentFlex: boolean, key?: number): ReactEl
   if (n.tag === "button") style = { alignItems: "center", ...style, justifyContent: own.justifyContent ?? (own.textAlign === "left" ? "flex-start" : own.textAlign === "right" ? "flex-end" : "center") };
   const ringed = o.marks && isMarked(n);
   if (ringed) style = ring(style);
-  const inner: Opts = ringed ? { marks: false } : o;
+  const ink = inkOf(style, o.ink ?? {});
+  const inner: Opts = { marks: ringed ? false : o.marks, ink };
   if (FIELD.has(n.tag)) return field(n, style, key, ringed);
   if (n.tag === "img") {
     // eslint-disable-next-line @next/next/no-img-element -- frames carry data: URIs only (parseFrame drops the rest)
     return typeof n.attrs.src === "string" ? <img key={key} src={n.attrs.src} alt={typeof n.attrs.alt === "string" ? n.attrs.alt : ""} style={style} /> : null;
   }
-  const content: ReactNode = onlyText ? (kids[0] as string) : kids.map((c, k) =>
-    typeof c === "string" ? <span key={k} style={{ display: "flex" }}>{c}</span> : node(c, inner, flex, k));
+  // A line of text with a drawn tick is a row of pieces, the tick centred on the text.
+  if (onlyText && typeof withTicks(kids[0] as string, ink) !== "string") style = { ...style, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: "0.3em" };
+  const content: ReactNode = onlyText ? withTicks(kids[0] as string, ink) : kids.map((c, k) =>
+    typeof c === "string" ? <span key={k} style={{ display: "flex", alignItems: "center" }}>{withTicks(c, ink)}</span> : node(c, inner, flex, k));
   return <div key={key} style={style}>{content}</div>;
 }
 
@@ -122,7 +145,7 @@ export function frameElement(f: ParsedFrame, o: Partial<Opts> & { size?: { w: nu
   const w = o.size?.w ?? FRAME_W, h = o.size?.h ?? FRAME_H;
   return (
     <div style={{ display: "flex", flexDirection: "column", width: w, height: h, overflow: "hidden", backgroundColor: "#ffffff", color: "#000000", fontFamily: FONT, fontSize: 16, lineHeight: 1.2 }}>
-      {node(f.root, { marks: o.marks ?? false }, true)}
+      {node(f.root, { marks: o.marks ?? false, ink: { size: 16, color: "#000000" } }, true)}
     </div>
   );
 }

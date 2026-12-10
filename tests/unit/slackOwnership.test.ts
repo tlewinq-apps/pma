@@ -25,7 +25,7 @@ function setTables(extra: Parameters<typeof fakeDb>[0] = {}) {
     projects: [
       { id: A, org_id: "org-a", kind: "customer", slug: "web", name: "Web", product_profile: null },
       { id: B, org_id: "org-b", kind: "customer", slug: "app", name: "App", product_profile: null },
-      { id: DEMO, org_id: "org-demo", kind: "demo", slug: "celeste", name: "Celeste", product_profile: null },
+      { id: DEMO, org_id: "org-demo", kind: "demo", slug: "pacely", name: "Pacely", product_profile: null },
     ],
     slack_installations: [{ id: "inst-a", org_id: "org-a", connection_id: "conn-a", team_id: "TA", team_name: "Acme", team_url: "https://acme.slack.com/", bot_user_id: "UA", status: "active" }],
     slack_channels: [{ project_id: A, role: "inbox", channel_id: "C1" }, { project_id: DEMO, role: "inbox", channel_id: "C9" }],

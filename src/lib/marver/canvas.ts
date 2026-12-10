@@ -1,4 +1,4 @@
-// The local Marver canvas. With MARVER_CANVAS_DIR set (say demo/celeste-design while `npx marver dev` runs), each
+// The local Marver canvas. With MARVER_CANVAS_DIR set (say demo/pacely-design while `npx marver dev` runs), each
 // proposed screen and flow is also written into that canvas as its own scene and board, so it appears in Marver next
 // to the app's real screens. Unset on Vercel, where nothing is written.
 import { mkdir, writeFile } from "node:fs/promises";

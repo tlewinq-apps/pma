@@ -51,8 +51,8 @@ supabase/.temp/
 
 # Marver canvas local state (dev token, screenshots), and proposals PMA writes into the local canvas
 **/design/.local/
-demo/celeste-design/design/scenes/pma-*/
-demo/celeste-design/design/boards/pma-*.json
+demo/pacely-design/design/scenes/pma-*/
+demo/pacely-design/design/boards/pma-*.json
 
 # Repositories cloned for local reading (dev only; may be private code)
 .local-repos/

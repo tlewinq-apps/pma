@@ -11,7 +11,7 @@ import { canvasFor, type CanvasLocation } from "./connect";
 
 /**
  * The canvas to read. The demo app: its design repo through the deployment's GitHub token when there is one, otherwise
- * the built-in Celeste canvas. A customer app never uses that token (see mayUseDeploymentToken) nor the Celeste
+ * the built-in Pacely canvas. A customer app never uses that token (see mayUseDeploymentToken) nor the Pacely
  * canvas: it reads its own repository through openRepo, and with no canvas there it has no Marver screens.
  */
 export function readerFor(p: { kind: string | null; repo_full_name: string | null; design_path: string | null; watched_branch: string | null; org_id?: string | null }, canvas?: CanvasLocation | null): { reader: DesignReader; designPath: string; fromRepo: boolean } {
@@ -26,8 +26,8 @@ export function readerFor(p: { kind: string | null; repo_full_name: string | nul
 
 /**
  * Reads the Marver manifest and frames into `screens`, and the canvas's flow boards into `flows`: from the connected
- * design repo when there is one and a GitHub token, otherwise from the built-in Celeste canvas
- * (demo/celeste-design), so the screen map works offline. Each screen keeps its TSX, which PMA draws.
+ * design repo when there is one and a GitHub token, otherwise from the built-in Pacely canvas
+ * (demo/pacely-design), so the screen map works offline. Each screen keeps its TSX, which PMA draws.
  */
 export async function syncScreens(projectId: string): Promise<{ count: number; flows: number; source: string }> {
   const db = serviceDb();

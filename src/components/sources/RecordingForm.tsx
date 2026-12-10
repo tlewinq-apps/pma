@@ -18,9 +18,9 @@ async function postJson(url: string, body: unknown) {
 }
 
 /**
- * A recorded conversation (an MP3 of a customer call, a user interview; in the demo, a Celeste member call). The file goes
+ * A recorded conversation (an MP3 of a customer call, a user interview; in the demo, a Pacely member call). The file goes
  * straight to Storage through a signed URL; the pipeline then transcribes it, names the speakers and splits it into
- * single pieces of feedback. The bundled sample recordings are the demo's Celeste calls, so only the demo offers them.
+ * single pieces of feedback. The bundled sample recordings are the demo's Pacely calls, so only the demo offers them.
  */
 export function RecordingForm({ demo = true, audienceOne = "member" }: { demo?: boolean; audienceOne?: string }) {
   const router = useRouter();

@@ -29,13 +29,13 @@ const schemaText = (s: { toJSONSchema(): unknown }) => JSON.stringify(s.toJSONSc
 const outputSchema = (s: Parameters<typeof zodOutputFormat>[0]) => JSON.parse(JSON.stringify(zodOutputFormat(s).schema));
 
 describe("promptsFor", () => {
-  it("gives the demo the same prompts as any app, in Celeste's words", () => {
+  it("gives the demo the same prompts as any app, in Pacely's words", () => {
     const demo = promptsFor(DEMO_PROFILE);
     expect(PROMPTS).toEqual(demo);
     expect(Object.keys(demo).sort()).toEqual(Object.keys(promptsFor(closet)).sort());
     for (const [key, text] of Object.entries(demo)) expect(text, key).not.toMatch(SCHOOL);
     for (const key of ["diagnose", "scope", "fit", "steps", "speakers", "followups", "nameProposal"] as const) expect(demo[key], key).toContain(DEMO_PROFILE.one_liner);
-    expect(demo.classify).toContain("users = members");
+    expect(demo.classify).toContain("users = runners");
   });
 
   it("writes a customer app's prompts in its own words, with nothing about a school", () => {
@@ -54,9 +54,9 @@ describe("promptsFor", () => {
 });
 
 describe("profileOf", () => {
-  it("gives the demo app the Celeste profile, whatever is stored", () => {
-    expect(profileOf({ kind: "demo", product_profile: null, name: "Celeste" })).toEqual(DEMO_PROFILE);
-    expect(profileOf({ kind: "demo", product_profile: closet, name: "Celeste" })).toEqual(DEMO_PROFILE);
+  it("gives the demo app the Pacely profile, whatever is stored", () => {
+    expect(profileOf({ kind: "demo", product_profile: null, name: "Pacely" })).toEqual(DEMO_PROFILE);
+    expect(profileOf({ kind: "demo", product_profile: closet, name: "Pacely" })).toEqual(DEMO_PROFILE);
   });
 
   it("reads a customer app's stored profile", () => {
@@ -70,10 +70,10 @@ describe("profileOf", () => {
     expect(audienceNounPlural(["users"], generic)).toBe("people");
     expect(audienceNounPlural(["users"], closet)).toBe("shoppers");
     expect(audienceNounPlural(["staff"], closet)).toBe("staff members");
-    // The demo's header words are Celeste's.
-    expect(audienceNounPlural(["users"], DEMO_PROFILE)).toBe("members");
+    // The demo's header words are Pacely's.
+    expect(audienceNounPlural(["users"], DEMO_PROFILE)).toBe("runners");
     expect(audienceNounPlural(["staff"], DEMO_PROFILE)).toBe("staff members");
-    expect(audienceNounPlural([], DEMO_PROFILE)).toBe("members");
+    expect(audienceNounPlural([], DEMO_PROFILE)).toBe("runners");
   });
 
   it("falls back to the generic profile, named after the app, when none is stored or it is malformed", () => {
@@ -99,11 +99,11 @@ describe("parseProfile", () => {
 describe("audiences", () => {
   it("lists the same audiences for the demo and everyone else", () => {
     expect(DEMO_AUDIENCES).toEqual(CUSTOMER_AUDIENCES);
-    expect(productOf({ kind: "demo", product_profile: null, name: "Celeste" }).audiences).toEqual(CUSTOMER_AUDIENCES);
+    expect(productOf({ kind: "demo", product_profile: null, name: "Pacely" }).audiences).toEqual(CUSTOMER_AUDIENCES);
   });
 
   it("productOf builds the profile and audiences from one project row", () => {
-    expect(productOf({ kind: "demo", product_profile: closet, name: "Celeste" })).toEqual(DEMO_PRODUCT);
+    expect(productOf({ kind: "demo", product_profile: closet, name: "Pacely" })).toEqual(DEMO_PRODUCT);
     expect(productOf({ kind: "customer", product_profile: closet, name: "Closet" })).toEqual({ profile: closet, audiences: CUSTOMER_AUDIENCES });
   });
 
@@ -123,10 +123,10 @@ describe("audiences", () => {
     expect(() => ClassifyOut.parse(item("parents"))).toThrow();
   });
 
-  it("gives the demo the same classify and extract schemas as any app, in Celeste's words", () => {
+  it("gives the demo the same classify and extract schemas as any app, in Pacely's words", () => {
     expect(outputSchema(ClassifyOut)).toEqual(outputSchema(classifyOutFor(CUSTOMER_AUDIENCES)));
     expect(outputSchema(ExtractOut)).toEqual(outputSchema(extractOutFor(DEMO_PROFILE)));
-    expect(schemaText(ExtractOut)).toContain("e.g. 'Member'");
+    expect(schemaText(ExtractOut)).toContain("e.g. 'Runner'");
     expect(schemaText(ExtractOut)).not.toMatch(SCHOOL);
   });
 
@@ -136,7 +136,7 @@ describe("audiences", () => {
   });
 
   it("gives speakers the app's own roles", () => {
-    expect(speakerRolesFor(DEMO_PROFILE)).toEqual(["member", "staff", "other"]);
+    expect(speakerRolesFor(DEMO_PROFILE)).toEqual(["runner", "staff", "other"]);
     expect(speakerRolesFor(closet)).toEqual(["shopper", "staff", "other"]);
   });
 });
@@ -180,7 +180,7 @@ describe("callers use the app's prompts", () => {
         expect(system, type).toContain(closet.one_liner);
         expect(system, type).not.toMatch(SCHOOL);
         const demo = vi.fn(async () => finding);
-        await writeFinding(demo as never, row(type, { kind: "demo", product_profile: null, name: "Celeste" }));
+        await writeFinding(demo as never, row(type, { kind: "demo", product_profile: null, name: "Pacely" }));
         expect(((demo.mock.calls[0] as unknown[])[0] as { system: string }).system, type).toContain(DEMO_PROFILE.one_liner);
       }
     } finally {
@@ -224,14 +224,14 @@ describe("callers use the app's prompts", () => {
 });
 
 describe("audience words on screen", () => {
-  it("uses the app's audience for users, the demo's members included", () => {
+  it("uses the app's audience for users, the demo's runners included", () => {
     expect(audienceWords(DEMO_PROFILE).one).toEqual(AUDIENCE_ONE);
     expect(audienceWords(DEMO_PROFILE).group).toEqual(AUDIENCE_GROUP);
     const w = audienceWords(closet);
     expect([w.one.users, w.group.users, w.many.users]).toEqual(["shopper", "Shoppers", "shoppers"]);
     expect(Object.values(w.one).join(" ")).not.toMatch(SCHOOL);
     expect(Object.values(w.group).join(" ")).not.toMatch(SCHOOL);
-    expect([audienceCount("users", 1, w), audienceCount("users", 3, w), audienceCount("users", 2)]).toEqual(["1 shopper", "3 shoppers", "2 members"]);
+    expect([audienceCount("users", 1, w), audienceCount("users", 3, w), audienceCount("users", 2)]).toEqual(["1 shopper", "3 shoppers", "2 runners"]);
   });
 
   it("Why it matters speaks of shoppers for a customer app", () => {
@@ -247,7 +247,7 @@ describe("audience words on screen", () => {
   });
 
   it("the issue header names the app's audience", () => {
-    expect(audienceNoun(["users"], DEMO_PROFILE)).toBe("member");
+    expect(audienceNoun(["users"], DEMO_PROFILE)).toBe("runner");
     expect(audienceNoun(["users"], closet)).toBe("shopper");
     expect(audienceNoun([], closet)).toBe("shopper");
     expect(audienceNoun(["staff"], closet)).toBe("staff member");

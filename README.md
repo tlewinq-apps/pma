@@ -12,36 +12,35 @@ Every company brings its own Claude API key. PMA never spends anyone else's.
 
 ## Run it yourself
 
-You need Node 22.18 or later (`nvm use` reads `.nvmrc`), a free [Supabase](https://supabase.com) project and a GitHub account. The demo data loads without a Claude key, so you can look around first.
+You need Node 22.18 or later (`nvm use` reads `.nvmrc`) and a free [Supabase](https://supabase.com) account. No Docker, and no Supabase CLI.
 
-1. **Install.**
-   ```bash
-   git clone https://github.com/tlewinq-apps/pma.git
-   cd pma
-   npm install
-   cp .env.example .env.local
-   ```
-2. **Create a Supabase project** (any region; note the database password). From Project Settings > API Keys > Legacy API keys, copy the project URL, the `anon` key and the `service_role` key into `.env.local`, with `SUPABASE_DB_PASSWORD` and the project's ref as `PMA_DEV_SUPABASE_REF`.
-3. **Make a GitHub OAuth App for sign-in** at github.com/settings/developers. Its callback URL is `<your Supabase URL>/auth/v1/callback`. Put its client id and a new client secret in `.env.local` as `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET`.
-4. **Create the database and turn on GitHub sign-in.** The first commands apply every file in `supabase/migrations`; the last sends `supabase/config.toml`'s auth settings (GitHub sign-in, the localhost redirect) to the project.
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref <your project ref>
-   npx supabase db push
-   npm run supabase:config-push
-   ```
-5. **Start it, sign in, and load the demo.**
-   ```bash
-   npm run dev
-   ```
-   Open http://localhost:3000 and sign in with GitHub. Then make yourself the owner of the demo company and fill its sample app with a ready-made set of feedback, issues and proposals (no Claude calls):
-   ```bash
-   npm run create-user -- <your GitHub email> --owner
-   npm run seed:snapshot
-   ```
-   The Desk is at http://localhost:3000/demo/celeste.
+```bash
+git clone https://github.com/tlewinq-apps/pma.git
+cd pma
+npm install
+npm run setup
+npm run dev
+```
 
-To put a copy online for your team (Vercel, a production Supabase project, the GitHub App, Slack), see [docs/self-hosting.md](docs/self-hosting.md).
+`npm run setup` asks for a Supabase access token (make one at [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens); setup uses it for that run only and doesn't save it). It then lets you pick one of your projects or makes a new free one, and does the rest:
+
+- writes `.env.local` with the project's address and keys,
+- builds the database from `supabase/migrations`,
+- turns on the sign-in settings PMA needs,
+- makes your login, an email and a password you choose,
+- loads Pacely, a sample app whose feedback is already sorted into issues.
+
+Then open http://localhost:3000 and sign in. Running setup again is safe: applied migrations are skipped, and it asks before reloading the demo.
+
+**Claude.** The demo browses without a Claude key. Setup offers to save one for the demo app (`ANTHROPIC_API_KEY` in `.env.local`), so it can draw mock-ups; your own company's key goes in PMA itself, under **Start here**.
+
+**What setup makes, and where.** Everything lands in *your* accounts: a free Supabase project (the database, sign-in and storage) and a `.env.local` file in your checkout. It doesn't create anything on GitHub except what you choose below.
+
+**GitHub sign-in** is optional; your email and password work without it. Setup offers it (or run `npm run setup -- --github` later): it opens GitHub's "new OAuth App" form already filled in with your Supabase callback URL (`https://<ref>.supabase.co/auth/v1/callback`). You click Register, generate a client secret and paste the Client ID and secret into the terminal. Setup turns GitHub on in your Supabase project, which keeps the secret, and the sign-in page shows the GitHub button from then on. Until then the button stays hidden. GitHub has no API for making OAuth Apps, so this one click is yours.
+
+**Connecting a repository** (for diagnostics and Build it) is a separate GitHub App: `npm run github:app -- dev` registers one on your account the same way.
+
+To put a copy online for your team (Vercel, the GitHub App, Slack), see [docs/self-hosting.md](docs/self-hosting.md).
 
 ### Things to try
 
@@ -73,6 +72,7 @@ The server only answers requests. Intake (Slack, Sentry, Granola, the widget, cr
 
 | Command | What it does |
 | --- | --- |
+| `npm run setup` | Connects this checkout to a free Supabase project: `.env.local`, the database, sign-in, your login and the demo |
 | `npm run dev` | The app on http://localhost:3000 |
 | `npm run seed:snapshot` | Replaces the demo app's sources, issues and screens with the pre-computed set (no API calls) |
 | `npm run seed` | Runs the real pipeline over the demo sources instead (calls Claude) |
@@ -88,10 +88,10 @@ The maintenance scripts refuse to run against the project named by `PMA_PROD_SUP
 
 ## How it's built
 
-- **Next.js 16** (App Router, React 19, Turbopack) with Tailwind CSS 4. Pages live under `src/app/(app)/[org]/[app]/`: every company (`org`) has apps, and the demo is `demo/celeste`.
+- **Next.js 16** (App Router, React 19, Turbopack) with Tailwind CSS 4. Pages live under `src/app/(app)/[org]/[app]/`: every company (`org`) has apps, and the demo is `demo/pacely`.
 - **Supabase** for Postgres, auth (Sign in with GitHub), storage and row-level security; schema in `supabase/migrations`. Companies can't see inside each other, and platform admins only see counts.
 - **Claude** (`claude-opus-5-5` through `@anthropic-ai/sdk`, `src/lib/llm`) for extraction, grouping, first steps, proposals, mock-ups and Build it, always on the company's own key.
-- **Marver** design canvases for mock-ups: `demo/celeste-design` is the built-in one, packed into `src/lib/marver/fixture.generated.ts` by `npm run design:pack`. Apps without a canvas get mock-ups drawn from their code.
+- **Marver** design canvases for mock-ups: `demo/pacely-design` is the built-in one, packed into `src/lib/marver/fixture.generated.ts` by `npm run design:pack`. Apps without a canvas get mock-ups drawn from their code.
 
 | Folder | What's there |
 | --- | --- |

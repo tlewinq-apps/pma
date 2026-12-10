@@ -163,7 +163,7 @@ describe("the tour on a customer app's approximate mock-up", () => {
   });
 
   it("control: the demo's review card is unchanged", () => {
-    expect(tourCard({ ...input, stage: "review" })!.body).toBe("The changes are outlined in orange on the real screen. Approve to ship it, or Request changes with a note. Create full flow draws the whole journey if you want to see more.");
+    expect(tourCard({ ...input, stage: "review" })!.body).toBe("The changes are outlined in blue on the real screen. Approve to ship it, or Request changes with a note. Create full flow draws the whole journey if you want to see more.");
   });
 
   it("points Ready to build at the hand-off and the pull request", () => {

@@ -39,7 +39,7 @@
         "APP_URL=http://localhost:3000",
         "SLACK_BOT_TOKEN=",
         "DRAFT_BACKEND=mock",
-        "MARVER_CANVAS_DIR=demo/celeste-design",
+        "MARVER_CANVAS_DIR=demo/pacely-design",
         "MARVER_CANVAS_URL=http://localhost:5298",
         "npx",
         "next",

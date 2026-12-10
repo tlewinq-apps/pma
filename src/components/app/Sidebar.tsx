@@ -26,7 +26,7 @@ function Pill() {
 }
 
 export function Sidebar({ email, slackInvite }: { email: string; slackInvite: string | null }) {
-  const { base, href } = useApp();
+  const { base, href, role } = useApp();
   const path = inAppPath(usePathname(), base);
   const welcome = path.startsWith("/welcome");
   const { signOut, busy, err } = useSignOut();
@@ -36,7 +36,7 @@ export function Sidebar({ email, slackInvite }: { email: string; slackInvite: st
         <BrandMark className="size-8" />
         <div className="hidden font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] md:block">PMA</div>
       </div>
-      <nav className="space-y-0.5">{NAV.map(({ path: to, label, icon: Icon }) => {
+      <nav className="space-y-0.5">{NAV.filter(({ path: to }) => !(role === "viewer" && to === "/settings")).map(({ path: to, label, icon: Icon }) => {
         const active = to === "/" ? path === "/" || path.startsWith("/issues/") : path.startsWith(to);
         return (
           <Link key={to} href={href(to)} title={label} transitionTypes={["nav-section"]} aria-current={active ? "page" : undefined} className={item(active)}>

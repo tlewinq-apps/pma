@@ -15,17 +15,17 @@ describe("links", () => {
     expect(slugProblem("Acme")).toBe("slug_invalid"); expect(slugProblem("-acme")).toBe("slug_invalid"); expect(slugProblem("acme")).toBeNull();
   });
   it("appHref joins the app base with in-app paths, keeping query and hash", () => {
-    expect(appHref("/demo/celeste", "/")).toBe("/demo/celeste");
-    expect(appHref("/demo/celeste", "/issues/1?from=bug#x")).toBe("/demo/celeste/issues/1?from=bug#x");
-    expect(appHref("/demo/celeste", "/?focus=1")).toBe("/demo/celeste?focus=1");
+    expect(appHref("/demo/pacely", "/")).toBe("/demo/pacely");
+    expect(appHref("/demo/pacely", "/issues/1?from=bug#x")).toBe("/demo/pacely/issues/1?from=bug#x");
+    expect(appHref("/demo/pacely", "/?focus=1")).toBe("/demo/pacely?focus=1");
   });
   it("inAppPath strips the app base, leaving other paths alone", () => {
-    const base = "/demo/celeste";
-    expect(inAppPath("/demo/celeste", base)).toBe("/");
-    expect(inAppPath("/demo/celeste/", base)).toBe("/");
-    expect(inAppPath("/demo/celeste/issues/1", base)).toBe("/issues/1");
-    expect(inAppPath("/Demo/Celeste/work", base)).toBe("/work");
-    expect(inAppPath("/demo/celeste-two/work", base)).toBe("/demo/celeste-two/work");
+    const base = "/demo/pacely";
+    expect(inAppPath("/demo/pacely", base)).toBe("/");
+    expect(inAppPath("/demo/pacely/", base)).toBe("/");
+    expect(inAppPath("/demo/pacely/issues/1", base)).toBe("/issues/1");
+    expect(inAppPath("/Demo/Pacely/work", base)).toBe("/work");
+    expect(inAppPath("/demo/pacely-two/work", base)).toBe("/demo/pacely-two/work");
     expect(inAppPath("/sign-in", base)).toBe("/sign-in");
   });
   it("safeNext only allows same-site relative paths", () => {

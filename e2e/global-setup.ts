@@ -32,7 +32,7 @@ const PEOPLE: Person[] = [
   { name: "no-org", email: "e2e-no-org@pma.test" },
   { name: "platform", email: "e2e-platform@pma.test", platform: true },
 ];
-const DEMO = { org: "demo", app: "celeste" };
+const DEMO = { org: "demo", app: "pacely" };
 const OTHER = { org: "e2e-other", app: "app" };
 
 
@@ -133,7 +133,7 @@ export default async function globalSetup(config: FullConfig) {
   const domain = new URL(baseURL).hostname;
 
   const demoApp = await one("find the demo app", admin.from("projects").select("id, org_id, organizations!inner(slug)").eq("slug", DEMO.app).eq("organizations.slug", DEMO.org).maybeSingle());
-  if (!demoApp) throw new Error("e2e setup needs the demo/celeste demo app on dev; run `npm run seed`.");
+  if (!demoApp) throw new Error("e2e setup needs the demo/pacely demo app on dev; run `npm run seed`.");
   const demoAppId = demoApp.id as string, demoOrgId = demoApp.org_id as string;
   const demoIssue = await one("find a demo issue", admin.from("issues").select("id").eq("project_id", demoAppId).order("created_at").limit(1).maybeSingle());
   if (!demoIssue) throw new Error("e2e setup needs seeded demo issues on dev; run `npm run seed`.");

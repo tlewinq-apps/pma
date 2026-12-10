@@ -10,7 +10,8 @@ import { appBase } from "@/lib/links";
 import type { Project } from "./project";
 import { userDb } from "./server";
 
-export type Role = "owner" | "admin" | "member";
+/** viewer: an anonymous public demo visitor (src/lib/demo/publicDemo.ts), who reads the demo company and changes nothing. */
+export type Role = "owner" | "admin" | "member" | "viewer";
 export type Org = { id: string; name: string; slug: string };
 export type AppCtx = { org: Org; project: Project; role: Role; userId: string; email: string; base: string };
 
@@ -79,6 +80,12 @@ const requestDb = cache(userDb);
 const currentUser = cache(async (): Promise<{ userId: string; email: string } | null> => {
   const { data: { user } } = await (await requestDb()).auth.getUser();
   return user ? { userId: user.id, email: user.email ?? "" } : null;
+});
+
+/** The signed-in member, or null for a signed-out visitor or a public demo visitor (an anonymous session). */
+export const memberUser = cache(async (): Promise<{ userId: string; email: string } | null> => {
+  const { data: { user } } = await (await requestDb()).auth.getUser();
+  return user && !user.is_anonymous ? { userId: user.id, email: user.email ?? "" } : null;
 });
 
 export const requireUser = cache(async (): Promise<{ userId: string; email: string }> => {

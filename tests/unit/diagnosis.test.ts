@@ -203,7 +203,7 @@ describe("runDiagnosis", () => {
 
   it("the demo is unchanged: simulated, the old steps, the simulated prompt, no repository opened", async () => {
     const { runDiagnosis, startDiagnosis } = await import("@/lib/diagnosis/run");
-    const demoApp = { kind: "demo", product_profile: null, name: "Northfield", repo_full_name: "demo/celeste-design", watched_branch: "main" };
+    const demoApp = { kind: "demo", product_profile: null, name: "Northfield", repo_full_name: "demo/pacely-design", watched_branch: "main" };
     h.issue = issue("bug", demoApp, null);
     expect(await startDiagnosis("i1", "u1", "Thomas", "web")).toEqual({ ok: true });
     const claim = saved()!;

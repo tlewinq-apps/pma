@@ -13,12 +13,12 @@ type Fixtures = {
 /** Read inside each test, not at import: global setup writes the file, and the spec may load before it has. */
 const fx = (): Fixtures => JSON.parse(readFileSync("e2e/.fixtures.json", "utf8"));
 
-test("the Desk lives at /demo/celeste and its links stay inside the app", async ({ page }) => {
-  await page.goto("/demo/celeste");
-  await expect(page.getByRole("navigation").getByRole("link", { name: "Work" })).toHaveAttribute("href", "/demo/celeste/work");
+test("the Desk lives at /demo/pacely and its links stay inside the app", async ({ page }) => {
+  await page.goto("/demo/pacely");
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Work" })).toHaveAttribute("href", "/demo/pacely/work");
   const card = page.getByRole("region", { name: /bugs/i }).getByRole("link").first();
   await card.click();
-  await expect(page).toHaveURL(/\/demo\/celeste\/issues\//);
+  await expect(page).toHaveURL(/\/demo\/pacely\/issues\//);
 });
 
 test("an unknown company or app is a 404", async ({ page }) => {
@@ -28,7 +28,7 @@ test("an unknown company or app is a 404", async ({ page }) => {
 
 test("an issue in another company is a 404 under our own app, not a redirect into theirs", async ({ page }) => {
   const { OTHER_ORG_ISSUE_ID } = fx();
-  expect((await page.goto(`/demo/celeste/issues/${OTHER_ORG_ISSUE_ID}`))!.status()).toBe(404);
+  expect((await page.goto(`/demo/pacely/issues/${OTHER_ORG_ISSUE_ID}`))!.status()).toBe(404);
   // The old short link finds nothing either: the issue is invisible to us, so there is no company to send us to.
   expect((await page.goto(`/issues/${OTHER_ORG_ISSUE_ID}`))!.status()).toBe(404);
   expect(new URL(page.url()).pathname).toBe(`/issues/${OTHER_ORG_ISSUE_ID}`);
@@ -38,21 +38,21 @@ test.describe("old links redirect into the right company", () => {
   test("an old /issues link redirects into the issue's company and keeps its query", async ({ page }) => {
     const { DEMO_ISSUE_ID } = fx();
     await page.goto(`/issues/${DEMO_ISSUE_ID}?why=1`);
-    await expect(page).toHaveURL(new RegExp(`/demo/celeste/issues/${DEMO_ISSUE_ID}\\?why=1$`));
+    await expect(page).toHaveURL(new RegExp(`/demo/pacely/issues/${DEMO_ISSUE_ID}\\?why=1$`));
   });
 
   test("an old /feedback/<id> link redirects into the source's company and keeps its query", async ({ page }) => {
     const { DEMO_SOURCE_ID } = fx();
-    test.skip(!DEMO_SOURCE_ID, "The dev seed has no feedback source for demo/celeste; run `npm run seed`.");
+    test.skip(!DEMO_SOURCE_ID, "The dev seed has no feedback source for demo/pacely; run `npm run seed`.");
     await page.goto(`/feedback/${DEMO_SOURCE_ID}?unit=1`);
-    await expect(page).toHaveURL(new RegExp(`/demo/celeste/feedback/${DEMO_SOURCE_ID}\\?unit=1$`));
+    await expect(page).toHaveURL(new RegExp(`/demo/pacely/feedback/${DEMO_SOURCE_ID}\\?unit=1$`));
   });
 
   test("an old mock pull request link redirects into the draft's company and keeps its query", async ({ page }) => {
     const { DEMO_DRAFT_ID } = fx();
-    test.skip(!DEMO_DRAFT_ID, "The dev seed has no draft on a demo/celeste issue, so there is no /mock/pr/<id> link to follow.");
+    test.skip(!DEMO_DRAFT_ID, "The dev seed has no draft on a demo/pacely issue, so there is no /mock/pr/<id> link to follow.");
     await page.goto(`/mock/pr/${DEMO_DRAFT_ID}?x=1`);
-    await expect(page).toHaveURL(new RegExp(`/demo/celeste/mock/pr/${DEMO_DRAFT_ID}\\?x=1$`));
+    await expect(page).toHaveURL(new RegExp(`/demo/pacely/mock/pr/${DEMO_DRAFT_ID}\\?x=1$`));
   });
 
   test("a made-up id on an old link is a 404", async ({ page }) => {
@@ -66,20 +66,20 @@ test.describe("old links redirect into the right company", () => {
   test("the old root and section pages go to the app the person last used, keeping the query", async ({ page }) => {
     const { DEMO_ISSUE_ID } = fx();
     await page.goto("/");
-    await expect(page).toHaveURL(/\/demo\/celeste$/);
+    await expect(page).toHaveURL(/\/demo\/pacely$/);
     await page.goto("/?view=bugs");
-    await expect(page).toHaveURL(/\/demo\/celeste\?view=bugs$/);
+    await expect(page).toHaveURL(/\/demo\/pacely\?view=bugs$/);
     await page.goto(`/?issue=${DEMO_ISSUE_ID}&from=bugs`);
-    await expect(page).toHaveURL(new RegExp(`/demo/celeste/issues/${DEMO_ISSUE_ID}\\?from=bugs$`));
+    await expect(page).toHaveURL(new RegExp(`/demo/pacely/issues/${DEMO_ISSUE_ID}\\?from=bugs$`));
     for (const [old, now] of [["/work", "/work"], ["/projects", "/work"], ["/flows", "/flows"], ["/feedback", "/feedback"], ["/settings", "/settings"], ["/welcome?tour=1", "/welcome?tour=1"], ["/projects?view=x", "/work?view=x"]]) {
       await page.goto(old);
-      await expect(page).toHaveURL(new RegExp(`/demo/celeste${now.replace("?", "\\?")}$`));
+      await expect(page).toHaveURL(new RegExp(`/demo/pacely${now.replace("?", "\\?")}$`));
     }
   });
 
   test("/<company> opens the company's first app, and a company we are not in is a 404", async ({ page }) => {
     await page.goto("/demo?x=1");
-    await expect(page).toHaveURL(/\/demo\/celeste\?x=1$/);
+    await expect(page).toHaveURL(/\/demo\/pacely\?x=1$/);
     expect((await page.goto(`/${fx().OTHER_ORG}`))!.status()).toBe(404);
     expect((await page.goto("/no-such-company"))!.status()).toBe(404);
   });
@@ -93,7 +93,7 @@ test.describe("someone in two companies", () => {
     await page.goto(`/issues/${OTHER_ORG_ISSUE_ID}`);
     await expect(page).toHaveURL(new RegExp(`/${OTHER_ORG}/${OTHER_APP}/issues/${OTHER_ORG_ISSUE_ID}$`));
     await page.goto(`/issues/${DEMO_ISSUE_ID}`);
-    await expect(page).toHaveURL(new RegExp(`/demo/celeste/issues/${DEMO_ISSUE_ID}$`));
+    await expect(page).toHaveURL(new RegExp(`/demo/pacely/issues/${DEMO_ISSUE_ID}$`));
   });
 });
 
@@ -131,7 +131,7 @@ test.describe("someone in no company", () => {
   });
 
   test("a company's app is a 404", async ({ page }) => {
-    expect((await page.goto("/demo/celeste"))!.status()).toBe(404);
+    expect((await page.goto("/demo/pacely"))!.status()).toBe(404);
   });
 });
 
@@ -139,7 +139,7 @@ test.describe("a platform admin who is in no company", () => {
   test.use({ storageState: "e2e/.auth/platform.json" });
 
   test("gets a 404 at a company's app", async ({ page }) => {
-    expect((await page.goto("/demo/celeste"))!.status()).toBe(404);
+    expect((await page.goto("/demo/pacely"))!.status()).toBe(404);
   });
 });
 
@@ -237,7 +237,7 @@ test.describe("a plain member", () => {
       let loggedOut = false;
       await page.route("**/auth/v1/logout*", (route) => { loggedOut = true; return route.fulfill({ status: 204 }); });
       await page.setViewportSize({ width, height: 800 });
-      await page.goto("/demo/celeste/settings");
+      await page.goto("/demo/pacely/settings");
       // next dev's own badge (bottom left, dev only) sits over the narrow sidebar's last icon; production has none.
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
       await page.getByRole("complementary").getByRole("button", { name: "Sign out" }).click();
@@ -337,7 +337,7 @@ test.describe("Slack is per company", () => {
     // The demo's Slack is the deployment's own workspace, so this needs a dev server with SLACK_BOT_TOKEN set.
     test.skip(!process.env.E2E_SLACK_LEGACY, "Needs a dev server with SLACK_BOT_TOKEN (the demo's workspace): run with E2E_SLACK_LEGACY=1");
     await whileDemoHoldsSlack(async () => {
-      await page.goto("/demo/celeste/welcome");
+      await page.goto("/demo/pacely/welcome");
       await expect(page.getByRole("heading", { name: /join the slack workspace/i })).toBeVisible();
       await expect(page.getByText(/pma-feedback/i).first()).toBeVisible();
     });
@@ -353,7 +353,7 @@ test.describe("adding feedback posts to the app's own route", () => {
       posted = new URL(route.request().url()).pathname;
       return route.fulfill({ json: { sources: [{ id: MADE_UP, duplicate: false }], errors: [] } });
     });
-    await page.goto("/demo/celeste/feedback");
+    await page.goto("/demo/pacely/feedback");
     await page.getByPlaceholder(/paste a transcript/i).fill("Stubbed note: the route check only");
     await page.getByRole("button", { name: "Add feedback" }).click();
     await expect(page.getByText(/analysing now/i)).toBeVisible();
@@ -363,7 +363,7 @@ test.describe("adding feedback posts to the app's own route", () => {
   test("a pasted note reaches the Received list", async ({ page }) => {
     test.skip(!process.env.E2E_ADD_FEEDBACK, "Adds a source to the dev demo app and starts the pipeline on it: run with E2E_ADD_FEEDBACK=1");
     const stamp = Date.now();
-    await page.goto("/demo/celeste/feedback");
+    await page.goto("/demo/pacely/feedback");
     await page.getByPlaceholder(/paste a transcript/i).fill(`E2E paste ${stamp}: the export button does nothing on the class page.`);
     await page.getByRole("button", { name: "Add feedback" }).click();
     await expect(page.getByText(/analysing now/i)).toBeVisible();
@@ -387,7 +387,7 @@ test.describe("the browser calls the app's own routes", () => {
   test("Settings: save, sync and test go to /api/apps/<this app>", async ({ page }) => {
     const { DEMO_APP_ID } = fx();
     const calls = await stubAppApi(page);
-    await page.goto("/demo/celeste/settings");
+    await page.goto("/demo/pacely/settings");
     await page.getByRole("button", { name: "Save alerts" }).click();
     await expect(page.getByText("Saved")).toBeVisible();
     await page.getByRole("button", { name: "Sync screens now" }).click();
@@ -401,7 +401,7 @@ test.describe("the browser calls the app's own routes", () => {
   test("Add feedback: a recording uploads through the app's recordings routes", async ({ page }) => {
     const { DEMO_APP_ID } = fx();
     const calls = await stubAppApi(page);
-    await page.goto("/demo/celeste/feedback");
+    await page.goto("/demo/pacely/feedback");
     await page.getByRole("tab", { name: "Recording" }).click();
     await page.locator('input[type=file][accept*=".mp3"]').setInputFiles({ name: "call.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("not really audio") });
     await page.getByLabel(/everyone in this recording agreed/i).check();

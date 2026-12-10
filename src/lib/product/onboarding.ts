@@ -92,9 +92,9 @@ export function neighbours(steps: SetupStep[], key: SetupStepKey): { prev: Setup
   return { prev: steps[index - 1] ?? null, next: steps[index + 1] ?? null, index };
 }
 
-/** Whose feedback the Desk sorts: the demo's "Member feedback", a described app's "Feedback from shoppers", else "Feedback". */
+/** Whose feedback the Desk sorts: the demo's "Runner feedback", a described app's "Feedback from shoppers", else "Feedback". */
 export function deskFeedbackFrom(project: ProfileSource): string {
-  if (project.kind === "demo") return "Member feedback";
+  if (project.kind === "demo") return "Runner feedback";
   const p = parseProfile(project.product_profile);
   return p ? `Feedback from ${p.audience}` : "Feedback";
 }

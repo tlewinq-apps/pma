@@ -1,15 +1,18 @@
 import { NextResponse, after } from "next/server";
 import { slackSyncLater, slackSyncNow } from "@/lib/slack/hooks";
 import { serviceDb } from "@/lib/db/server";
-import { env } from "@/lib/env";
 import { verifyGithubSignature } from "@/lib/github/verify";
 import { prStateToStatus } from "@/lib/drafts/callback";
 import { isNewestDraft } from "@/lib/drafts/inflight";
 import { draftForPullRequest } from "@/lib/github/prDraft";
 
 export async function POST(req: Request) {
+  // Only a deployment whose design repo has this webhook sets the secret (github-template/README.md); the GitHub App
+  // posts to webhook/app instead, so most deployments answer here as that route does without its secret.
+  const secret = process.env.GITHUB_WEBHOOK_SECRET;
+  if (!secret) return NextResponse.json({ error: "not configured" }, { status: 404 });
   const raw = await req.text();
-  if (!verifyGithubSignature(env.githubWebhookSecret(), raw, req.headers.get("x-hub-signature-256"))) return NextResponse.json({ error: "bad signature" }, { status: 401 });
+  if (!verifyGithubSignature(secret, raw, req.headers.get("x-hub-signature-256"))) return NextResponse.json({ error: "bad signature" }, { status: 401 });
   const event = req.headers.get("x-github-event");
   let p: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   try { p = JSON.parse(raw); } catch { return NextResponse.json({ error: "bad json" }, { status: 400 }); }

@@ -130,11 +130,11 @@ test.describe("not a platform admin", () => {
 
 test.describe("members page, as the demo owner", () => {
   test("Settings links to it", async ({ page }) => {
-    await page.goto("/demo/celeste/settings");
+    await page.goto("/demo/pacely/settings");
     await page.getByRole("link", { name: "Company members" }).click();
     await expect(page).toHaveURL(/\/demo\/settings\/members$/);
     await expect(page.getByRole("heading", { name: "Company members" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Back to PMA" })).toHaveAttribute("href", /^\/demo\/celeste$/);
+    await expect(page.getByRole("link", { name: "Back to PMA" })).toHaveAttribute("href", /^\/demo\/pacely$/);
   });
 
   test("an owner invites a teammate, who shows under pending invites", async ({ page }) => {
@@ -226,7 +226,7 @@ test.describe("members page, as a plain member", () => {
   });
 
   test("Settings links to it for everyone", async ({ page }) => {
-    await page.goto("/demo/celeste/settings");
+    await page.goto("/demo/pacely/settings");
     await expect(page.getByRole("link", { name: "Company members" })).toHaveAttribute("href", "/demo/settings/members");
   });
 });

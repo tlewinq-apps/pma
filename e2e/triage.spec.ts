@@ -1,7 +1,7 @@
-// Prereq: `npm run seed` on dev. e2e/global-setup.ts signs in the demo owner; the demo app is at /demo/celeste.
+// Prereq: `npm run seed` on dev. e2e/global-setup.ts signs in the demo owner; the demo app is at /demo/pacely.
 import { test, expect } from "@playwright/test";
 
-const APP = "/demo/celeste";
+const APP = "/demo/pacely";
 
 test("seeded pickup bug sits on the Urgent or Bugs rail and opens its workspace", async ({ page }) => {
   await page.goto(APP);
@@ -14,11 +14,11 @@ test("seeded pickup bug sits on the Urgent or Bugs rail and opens its workspace"
   await expect(card).toHaveAccessibleName(/diagnos|proposal|drafting|ready for review|in review|draft failed/i);
   await expect(card).not.toHaveAccessibleName(/priority/i);
   await card.click();
-  await expect(page).toHaveURL(/\/demo\/celeste\/issues\//);
+  await expect(page).toHaveURL(/\/demo\/pacely\/issues\//);
   for (const name of [/what's wrong/i, /diagnose first|proposal/i]) await expect(page.getByRole("heading", { name }).first()).toBeVisible();
   await expect(page.locator("blockquote").filter({ hasText: /spinner|spun/i }).first()).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/demo\/celeste\?(.*&)?focus=/);
+  await expect(page).toHaveURL(/\/demo\/pacely\?(.*&)?focus=/);
 });
 
 test("a bug is diagnosed first, then its proposals can be mocked up", async ({ page }) => {

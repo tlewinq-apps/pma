@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "flow-change-your-plan",
+  "title": "Change your plan",
+  "description": "Moving a race date or training days from Progress.",
+  "order": 2,
+  "auto": false,
+  "nodes": [
+    {
+      "frame": "progress/stats",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "frame": "onboarding/plan",
+      "x": 470,
+      "y": 0
+    }
+  ]
+}

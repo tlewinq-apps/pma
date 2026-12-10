@@ -6,17 +6,17 @@ import { drainSources } from "@/lib/ingest/drain";
 import { normalizeFile } from "@/lib/ingest/normalize";
 import { contentHash, sourceHash } from "@/lib/text";
 
-const project = { widget_origins: ["https://app.celeste.test"] };
+const project = { widget_origins: ["https://app.pacely.test"] };
 
 describe("validateWidgetRequest", () => {
   it("accepts a valid request", () => {
-    expect(validateWidgetRequest({ text: "Pickup failed", route: "/pickup/early", user: "u1" }, "https://app.celeste.test", project))
+    expect(validateWidgetRequest({ text: "Pickup failed", route: "/pickup/early", user: "u1" }, "https://app.pacely.test", project))
       .toEqual({ ok: true, text: "Pickup failed", route: "/pickup/early", user: "u1" });
   });
   it("404s an unknown key", () => expect(validateWidgetRequest({ text: "x" }, "https://a", null)).toMatchObject({ ok: false, status: 404 }));
   it("403s a disallowed origin", () => expect(validateWidgetRequest({ text: "x" }, "https://evil.test", project)).toMatchObject({ ok: false, status: 403 }));
-  it("413s an oversized body", () => expect(validateWidgetRequest({ text: "a".repeat(5001) }, "https://app.celeste.test", project)).toMatchObject({ ok: false, status: 413 }));
-  it("400s empty text", () => expect(validateWidgetRequest({ text: "   " }, "https://app.celeste.test", project)).toMatchObject({ ok: false, status: 400 }));
+  it("413s an oversized body", () => expect(validateWidgetRequest({ text: "a".repeat(5001) }, "https://app.pacely.test", project)).toMatchObject({ ok: false, status: 413 }));
+  it("400s empty text", () => expect(validateWidgetRequest({ text: "   " }, "https://app.pacely.test", project)).toMatchObject({ ok: false, status: 400 }));
 });
 
 describe("normalizeFile", () => {

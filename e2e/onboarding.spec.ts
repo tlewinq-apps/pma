@@ -197,21 +197,21 @@ test("a plain member of e2e-other sees the description read-only", async ({ brow
 });
 
 test("the demo's Start here walks the welcome, how feedback is sorted, Join Slack and the tour, with no Connect cards", async ({ page }) => {
-  await page.goto("/demo/celeste/welcome");
+  await page.goto("/demo/pacely/welcome");
   await expect(page.getByRole("heading", { name: "Welcome to PMA" })).toBeVisible();
-  await expect(page.getByText("PMA turns what Celeste's members say into shipped fixes.", { exact: false })).toBeVisible();
+  await expect(page.getByText("PMA turns what Pacely's members say into shipped fixes.", { exact: false })).toBeVisible();
   const dots = page.getByRole("navigation", { name: "Setup steps" }).locator("ol").last().locator("a");
   expect(await dots.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.get("step")))).toEqual(["intro", "feedback", "slack", "done"]);
-  await page.goto("/demo/celeste/welcome?step=slack");
+  await page.goto("/demo/pacely/welcome?step=slack");
   await expect(page.getByRole("heading", { name: "Join the Slack workspace" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Claude" })).toHaveCount(0);
-  await page.goto("/demo/celeste");
+  await page.goto("/demo/pacely");
   await expect(page.getByText("Member feedback sorted into bugs", { exact: false })).toBeVisible();
 });
 
 test("the demo's Desk cards keep saying person and people, not parents", async ({ page }) => {
   const { DEMO_ISSUE_ID } = fx();
-  await page.goto("/demo/celeste");
+  await page.goto("/demo/pacely");
   const card = page.locator(`[data-card-id="${DEMO_ISSUE_ID}"]`);
   await expect(card).toBeVisible();
   await expect(card).toContainText(/\d+ (person|people)/);
@@ -220,7 +220,7 @@ test("the demo's Desk cards keep saying person and people, not parents", async (
 
 test("the demo's Why it matters keeps saying person and people, not parents", async ({ page }) => {
   const { DEMO_ISSUE_ID } = fx();
-  await page.goto(`/demo/celeste/issues/${DEMO_ISSUE_ID}?why=1`);
+  await page.goto(`/demo/pacely/issues/${DEMO_ISSUE_ID}?why=1`);
   const why = page.getByRole("dialog", { name: "Why it matters" });
   await expect(why).toBeVisible();
   await expect(why.locator("h3", { hasText: "Who raised it" }).locator("xpath=following-sibling::span")).toHaveText(/^\d+ (person|people)$/);
@@ -316,7 +316,7 @@ test.describe("Settings", () => {
   test("the demo keeps its GitHub & Marver card, its legacy Slack webhook card and its saved jump size", async ({ page }) => {
     const { DEMO_APP_ID } = fx();
     const { data } = await serviceClient().from("projects").select("alert_rules").eq("id", DEMO_APP_ID).single();
-    await page.goto("/demo/celeste/settings");
+    await page.goto("/demo/pacely/settings");
     await expect(page.getByRole("heading", { name: "GitHub & Marver" })).toBeVisible();
     await expect(page.getByText("Install the draft workflow:", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Slack webhook (legacy)" })).toBeVisible();
@@ -324,7 +324,7 @@ test.describe("Settings", () => {
   });
 
   test("the demo keeps its Demo health card", async ({ page }) => {
-    await page.goto("/demo/celeste/settings");
+    await page.goto("/demo/pacely/settings");
     await expect(page.getByRole("heading", { name: "Demo health" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Connections" })).toHaveCount(0);
   });

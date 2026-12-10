@@ -14,3 +14,5 @@ playwright-report
 coverage
 *.tsbuildinfo
 .local-repos/
+# LinkedIn launch assets (gitignored); not part of the site.
+launch/

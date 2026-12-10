@@ -27,6 +27,8 @@ import { ProposalList } from "./ProposalList";
 import { DraftPanel } from "./DraftPanel";
 import { DiagnosisPanel, screenLabel } from "./DiagnosisPanel";
 import { useApp } from "@/components/app/AppContext";
+import { useDemoSim } from "./useDemoSim";
+import { SIM_SIGN_IN } from "@/lib/demo/sim";
 
 type Nav = { id: string; title: string } | null;
 type Where = "proposals" | "draft" | "diagnosis";
@@ -40,9 +42,13 @@ const TITLE_MORPH = { "nav-forward": "title-morph", "nav-back": "title-morph", "
  * One issue, end to end, on one screen: what's wrong and their words on the left; on the right, the work surface
  * (its first step, then proposals with the mockup of the chosen one inside it). Deeper detail sits behind toggles.
  */
-export function Workspace({ d, now, from, railLabel, prev, next, me, slackUrl = null, analysis, placement, posthog = null, sentry = null }: { d: IssueDetail; now: number; from: ViewId; railLabel: string; prev: Nav; next: Nav; me: string | null; slackUrl?: string | null; analysis: Analysis | null; placement: Placement | null; posthog?: ErrorsView | null; sentry?: ErrorsView | null }) {
+export function Workspace({ d: served, now: servedNow, from, railLabel, prev, next, me, slackUrl = null, analysis, placement, posthog = null, sentry = null }: { d: IssueDetail; now: number; from: ViewId; railLabel: string; prev: Nav; next: Nav; me: string | null; slackUrl?: string | null; analysis: Analysis | null; placement: Placement | null; posthog?: ErrorsView | null; sentry?: ErrorsView | null }) {
   const router = useRouter();
   const { href, role } = useApp();
+  // A visitor to the public demo changes nothing on the server: each button plays out in the browser instead.
+  const viewer = role === "viewer";
+  const sim = useDemoSim(served, viewer, servedNow);
+  const d = sim.d, now = sim.now;
   // Why it matters lives in the URL (?why=1), so a link (or the feedback page) can open it and a refresh keeps it.
   const searchParams = useSearchParams();
   const whyOpen = searchParams.get("why") === "1";
@@ -73,14 +79,14 @@ export function Workspace({ d, now, from, railLabel, prev, next, me, slackUrl = 
   const locked = awaitingDiagnosis(d.type, d.diagnosis, now);
   const waitingForProposals = writingFromDiagnosis || (d.solutions.length === 0 && generating);
 
-  useEffect(() => { void fetch(`/api/issues/${d.id}/view`, { method: "POST" }); }, [d.id]);
+  useEffect(() => { if (!viewer) void fetch(`/api/issues/${d.id}/view`, { method: "POST" }); }, [d.id, viewer]);
   // Diagnoses, drafts and proposals finish on the server; refresh the page data until they land.
   useEffect(() => {
-    if (stage !== "drafting" && stage !== "diagnosing" && !waitingForProposals && d.draft?.flow?.state !== "drafting") return;
+    if (viewer || (stage !== "drafting" && stage !== "diagnosing" && !waitingForProposals && d.draft?.flow?.state !== "drafting")) return;
     const tick = setInterval(() => router.refresh(), 3000);
     const giveUp = generating ? setTimeout(() => setGenerating(false), GENERATE_WAIT_MS) : undefined;
     return () => { clearInterval(tick); clearTimeout(giveUp); };
-  }, [stage, waitingForProposals, generating, router, d.draft?.flow?.state]);
+  }, [viewer, stage, waitingForProposals, generating, router, d.draft?.flow?.state]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (editingProposal || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return; // a proposal form owns the keyboard
@@ -95,6 +101,14 @@ export function Workspace({ d, now, from, railLabel, prev, next, me, slackUrl = 
 
   async function call(key: string, path: string, body: object | null, where: Where): Promise<boolean> {
     setBusy(key); setError(null);
+    if (viewer) {
+      // A short beat, as a real request takes, then the simulated run takes over.
+      await new Promise((r) => setTimeout(r, 450));
+      const msg = sim.run(path, body as Record<string, unknown> | null);
+      setBusy(null);
+      if (msg) setError({ where, msg });
+      return !msg;
+    }
     try {
       const res = await fetch(`/api/issues/${d.id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
       if (!res.ok) {
@@ -109,10 +123,14 @@ export function Workspace({ d, now, from, railLabel, prev, next, me, slackUrl = 
       return false;
     } finally { setBusy(null); }
   }
-  const patch = async (body: object) => { await fetch(`/api/issues/${d.id}`, { method: "PATCH", body: JSON.stringify(body) }); router.refresh(); };
+  const patch = async (body: object) => {
+    if (viewer) { const msg = sim.patch(body as Record<string, unknown>); if (msg) setError({ where: "diagnosis", msg }); return; }
+    await fetch(`/api/issues/${d.id}`, { method: "PATCH", body: JSON.stringify(body) }); router.refresh();
+  };
   const implement = (solutionId: string) => call(`implement:${solutionId}`, "draft", { solutionId }, "proposals");
   const generate = async () => { if (await call("generate", "propose", null, "proposals")) setGenerating(true); };
   const dismiss = async () => {
+    if (viewer) { setError({ where: "diagnosis", msg: SIM_SIGN_IN }); return; }
     if (!window.confirm("Dismiss this issue? It leaves the hub.")) return;
     await fetch(`/api/issues/${d.id}`, { method: "PATCH", body: JSON.stringify({ dismiss: true }) });
     router.push(href("/"));

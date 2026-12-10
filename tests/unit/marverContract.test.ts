@@ -9,7 +9,7 @@ import { DRAFT_PAYLOAD_FIELDS, DraftPayload } from "@/lib/drafts/payload";
 import { buildMockCallback, mockPrUrl, proposalOf } from "@/lib/drafts/mockRunner";
 import { parseCallbackBody, validShotPath } from "@/lib/drafts/callback";
 import { draftBackend } from "@/lib/drafts/demo";
-import { SCREENS } from "../../scripts/demo/celeste";
+import { SCREENS } from "../../scripts/demo/pacely";
 
 const issueId = "0b9e6a3c-1d2f-4a5b-8c7d-9e0f1a2b3c4d";
 const draftId = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
@@ -22,7 +22,7 @@ const payload = {
 
 describe("fixture design folder", () => {
   const frames = parseManifest(JSON.parse(FIXTURE_DESIGN["design/manifest.json"]));
-  it("has a live frame for every seeded Celeste screen", () => {
+  it("has a live frame for every seeded Pacely screen", () => {
     expect(frames.map((f) => f.id).sort()).toEqual(SCREENS.map((s) => s.frame_id).sort());
   });
   it("ships every frame file, and each one has copy the screen mapper can read", () => {

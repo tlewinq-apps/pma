@@ -1,4 +1,4 @@
-// npm run seed — creates (or reuses) the demo company and its Celeste demo app, the job catalog and demo sources,
+// npm run seed — creates (or reuses) the demo company and its Pacely demo app, the job catalog and demo sources,
 // then runs the pipeline. Idempotent: re-running reuses the company and app, upserts jobs, dedupes sources by content
 // hash, and only re-processes sources that are not yet done. Loads .env.local itself (see package.json). Env: SEED_REPO.
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { serviceDb } from "../src/lib/db/server";
 import { enqueueSource } from "../src/lib/ingest/enqueue";
 import { processSource } from "../src/lib/pipeline/run";
 import { pipelineDeps } from "../src/lib/pipeline/deps";
-import { JOBS } from "./demo/celeste";
+import { JOBS } from "./demo/pacely";
 import { datedFromToday } from "./demo/snapshot";
 import { ensureDemoApp, ensureDemoOrg } from "./lib/demo-app";
 import { assertNotProd } from "./lib/guard";

@@ -1,21 +1,21 @@
 {
   "file": "member-call-signed-out.mp3",
-  "title": "Member phone call",
+  "title": "Runner phone call",
   "who": "Noah Kim",
   "where": "Support call",
-  "participants": "Jess (staff), Noah Kim (member)",
+  "participants": "Jess (staff), Noah Kim (runner)",
   "lines": [
     {
       "voice": "Tessa",
       "name": "Jess",
       "role": "staff",
-      "text": "Celeste support, this is Jess speaking."
+      "text": "Pacely support, this is Jess speaking."
     },
     {
       "voice": "Rishi",
       "name": "Noah Kim",
-      "role": "member",
-      "text": "Hi, it's Noah Kim. I'm stuck. Every time I open a friend's chart from a compatibility reading, the app signs me out, and then it says my sign-in link has expired."
+      "role": "runner",
+      "text": "Hi, it's Noah Kim. I'm stuck. Every time I open a friend's profile from a challenge, the app signs me out, and then it says my sign-in link has expired."
     },
     {
       "voice": "Tessa",
@@ -26,8 +26,8 @@
     {
       "voice": "Rishi",
       "name": "Noah Kim",
-      "role": "member",
-      "text": "Yes, and I reinstalled it. It happens every time. And Restore purchase still does nothing, so my monthly forecast is locked. It's completely blocking me."
+      "role": "runner",
+      "text": "Yes, and I reinstalled it. It happens every time. And Restore purchase still does nothing, so my marathon plan is locked. It's completely blocking me."
     },
     {
       "voice": "Tessa",

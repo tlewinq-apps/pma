@@ -19,7 +19,7 @@ async function editable(appId: string) {
   if (!ctx) return { res: notFoundResponse() } as const;
   const denied = adminOnly(ctx);
   if (denied) return { res: denied } as const;
-  if (ctx.project.kind === "demo") return { res: bad("The demo uses its built-in Celeste canvas.") } as const;
+  if (ctx.project.kind === "demo") return { res: bad("The demo uses its built-in Pacely canvas.") } as const;
   return { ctx } as const;
 }
 

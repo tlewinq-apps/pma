@@ -3,7 +3,7 @@ import { nextTourState, stageStep, startTour, tourCard, TOUR_LENGTH, type TourIn
 
 const issue = { id: "i1", title: "Class messages fail to load", type: "bug" as const };
 const at = (step: number, over: Partial<TourState> = {}): TourState => ({ ...startTour(issue), step, ...over });
-const base = "/demo/celeste";
+const base = "/demo/pacely";
 // `path` is where the reader is inside the app (Tour strips the base); links the card offers carry the base.
 const input = (over: Partial<TourInput>): TourInput => ({ state: at(1), base, path: "/welcome", stage: null, slackJoined: null, hasInvite: true, email: "pat@example.com", ...over });
 const onIssue = "/issues/i1";
@@ -40,7 +40,7 @@ describe("tour card", () => {
     expect(desk.targets).toEqual(['[data-card-id="i1"]']);
     expect(desk.primary).toBeNull();
     const elsewhere = tourCard(input({ state: at(3), path: "/welcome" }))!;
-    expect(elsewhere.primary).toEqual({ label: "Go to the Desk", href: "/demo/celeste?focus=i1" });
+    expect(elsewhere.primary).toEqual({ label: "Go to the Desk", href: "/demo/pacely?focus=i1" });
   });
 
   it("introduces the issue page once they open it, before any action", () => {
@@ -92,7 +92,7 @@ describe("tour card", () => {
     for (const path of ["/", "/work", "/issues/other"]) {
       const c = tourCard(input({ state: at(6), path, stage: "proposal_ready" }))!;
       expect(c).toMatchObject({ step: 6, kind: "away", title: "Tour paused", targets: [] });
-      expect(c.primary).toEqual({ label: "Back to the issue", href: "/demo/celeste/issues/i1" });
+      expect(c.primary).toEqual({ label: "Back to the issue", href: "/demo/pacely/issues/i1" });
     }
   });
 

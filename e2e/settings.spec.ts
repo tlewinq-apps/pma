@@ -24,7 +24,7 @@ test("the owner saves the design path and watched branch from GitHub & Marver, a
   const stamp = Date.now().toString(36);
   const next = { design_path: `e2e/design-${stamp}`, watched_branch: `e2e-branch-${stamp}` };
   try {
-    await page.goto("/demo/celeste/settings");
+    await page.goto("/demo/pacely/settings");
     const card = page.locator("section").filter({ has: page.getByRole("heading", { name: "GitHub & Marver" }) });
     // The demo app's repository is managed by PMA: no Repository card, and this card shows it read-only, as before.
     await expect(page.getByRole("heading", { name: "Repository", exact: true })).toHaveCount(0);

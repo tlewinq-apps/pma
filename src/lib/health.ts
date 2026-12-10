@@ -45,7 +45,7 @@ export type HealthFacts = {
 
 /**
  * Every outside service the demo touches: live, standing in with a built-in simulation, or missing (and how to fix it).
- * The demo's developer view only (its canvas and drafting rows describe the Celeste canvas and the Marver runner);
+ * The demo's developer view only (its canvas and drafting rows describe the Pacely canvas and the Marver runner);
  * a customer app's Settings shows connectionRows instead.
  */
 export function integrationRows(f: HealthFacts): HealthRow[] {

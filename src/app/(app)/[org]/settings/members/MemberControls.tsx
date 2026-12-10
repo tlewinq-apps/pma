@@ -6,7 +6,7 @@ import { CopyLink, copyText } from "@/components/invite/CopyLink";
 import type { Role } from "@/lib/db/app";
 import { changeRole, inviteTeammate, removeMember, revokeMemberInvite, rotateMemberInvite } from "./actions";
 
-const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member" };
+const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member", viewer: "Demo visitor" };
 
 /**
  * One member. Owners get a role select and Remove (with a confirm step); everyone else sees the email and role. A

@@ -9,11 +9,12 @@ export const env = {
   supabaseService: () => req("SUPABASE_SERVICE_ROLE_KEY"),
   voyageKey: () => req("VOYAGE_API_KEY"),
   githubToken: () => req("GITHUB_TOKEN"),
-  githubWebhookSecret: () => req("GITHUB_WEBHOOK_SECRET"),
   cronSecret: () => req("CRON_SECRET"),
   appUrl: () => process.env.APP_URL ?? "http://localhost:3000",
   slackSigningSecret: () => req("SLACK_SIGNING_SECRET"),
 };
+/** Email and password sign-in at /auth/password: only on a local copy, where `npm run setup` sets PMA_PASSWORD_SIGN_IN=1. */
+export const passwordSignInEnabled = () => process.env.PMA_PASSWORD_SIGN_IN === "1";
 /** Voyage embeddings are optional: without a key, Claude picks issues and screens from full lists (see processSource). */
 export const embeddingsEnabled = () => !!process.env.VOYAGE_API_KEY;
 /** Recordings are transcribed by Deepgram. Without a key only the bundled sample recordings can be read. */

@@ -1,10 +1,10 @@
-// npm run seed:snapshot — loads a pre-computed demo of the Celeste sources (no Anthropic / Voyage calls) into the
-// demo company's Celeste app (made when missing). Replaces the app's sources, issues and screens each run, so it
+// npm run seed:snapshot — loads a pre-computed demo of the Pacely sources (no Anthropic / Voyage calls) into the
+// demo company's Pacely app (made when missing). Replaces the app's sources, issues and screens each run, so it
 // is safe to re-run. Use `npm run seed` instead once API keys are set to run the real pipeline.
 import { readFileSync } from "node:fs";
 import { serviceDb } from "../src/lib/db/server";
 import { contentHash } from "../src/lib/text";
-import { JOBS, SCREENS } from "./demo/celeste";
+import { JOBS, SCREENS } from "./demo/pacely";
 import { buildSnapshot, datedFromToday, demoAlertRules, EXTRA_SOURCES, type DemoSource } from "./demo/snapshot";
 import { FIXTURE_DESIGN } from "../src/lib/marver/fixture.generated";
 import { extractCopy, parseManifest } from "../src/lib/marver/manifest";
@@ -50,7 +50,7 @@ async function main() {
   await saveFlows(db, projectId, await readFlowBoards(fixtureReader(), "design", new Set(screens.map((s) => s.frame_id))));
   const screenId = new Map(screens.map((s) => [s.frame_id, s.id]));
 
-  // Dated relative to today (datedFromToday), so a fresh seed keeps the birth time bug in the Urgent rail.
+  // Dated relative to today (datedFromToday), so a fresh seed keeps the training days bug in the Urgent rail.
   const demoSources = datedFromToday([...(JSON.parse(readFileSync("eval/fixtures/sources.json", "utf8")) as DemoSource[]), ...EXTRA_SOURCES]);
   const sourceRows = must(await db.from("sources").insert(demoSources.map((s) => ({
     project_id: projectId, kind: s.kind, channel: s.channel, author: s.author, occurred_at: s.occurred_at, raw_text: s.raw_text,
@@ -101,6 +101,6 @@ async function main() {
   if (at >= 0) must(await db.from("feedback_units").insert({ source_id: sourceId.get("call"), occurred_at: call.occurred_at, project_id: projectId, quote: staff, span_start: at, span_end: at + staff.length, type: "irrelevant", filtered_reason: "Staff reply, not customer feedback" }).select("id"), "filtered");
 
   const lanes = snap.issues.reduce<Record<string, number>>((a, i) => ({ ...a, [i.lane]: (a[i.lane] ?? 0) + 1 }), {});
-  console.log(`Celeste ${projectId}: ${demoSources.length} sources, ${snap.issues.length} issues`, lanes, `${snap.praise.length} praise, ${SCREENS.length} screens`);
+  console.log(`Pacely ${projectId}: ${demoSources.length} sources, ${snap.issues.length} issues`, lanes, `${snap.praise.length} praise, ${SCREENS.length} screens`);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

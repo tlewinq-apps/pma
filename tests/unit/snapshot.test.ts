@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { buildSnapshot, datedFromToday, demoAlertRules, DEMO_SPAN_DAYS, EXTRA_SOURCES, WAITING_ON_FIRST_STEP, type DemoSource } from "../../scripts/demo/snapshot";
 import { reportStats, scoreUrgency } from "../../src/lib/urgency";
 import { URGENT_FROM } from "../../src/components/triage/views";
-import { SCREENS } from "../../scripts/demo/celeste";
+import { SCREENS } from "../../scripts/demo/pacely";
 
 const sources = [...(JSON.parse(readFileSync("eval/fixtures/sources.json", "utf8")) as DemoSource[]), ...EXTRA_SOURCES];
 const snap = buildSnapshot(sources);
@@ -32,7 +32,7 @@ describe("demo snapshot", () => {
   it("routes issues across all four lanes", () => {
     const lanes = new Set(snap.issues.map((i) => i.lane));
     expect(lanes).toEqual(new Set(["quick_win", "explore", "watch", "backlog"]));
-    expect(snap.issues.find((i) => i.key === "birth-time-reset")!.lane).toBe("quick_win");
+    expect(snap.issues.find((i) => i.key === "plan-days-reset")!.lane).toBe("quick_win");
   });
 
   it("gives explore issues three options with exactly one recommended, and quick wins one", () => {
@@ -92,9 +92,9 @@ describe("demo feedback dated relative to today", () => {
     }
   });
 
-  it("leaves the birth time bug and the restore purchase bug in the Urgent rail on a fresh seed", () => {
+  it("leaves the training days bug and the restore purchase bug in the Urgent rail on a fresh seed", () => {
     const urgency = urgencyOn(Date.parse("2027-03-02T18:30:00Z"));
-    expect(urgency("birth-time-reset")).toBeGreaterThanOrEqual(URGENT_FROM);
+    expect(urgency("plan-days-reset")).toBeGreaterThanOrEqual(URGENT_FROM);
     expect(urgency("restore-purchase")).toBeGreaterThanOrEqual(URGENT_FROM);
   });
 });

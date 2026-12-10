@@ -2,7 +2,7 @@ import { memberInviteByToken } from "@/lib/db/invites";
 import { userDb } from "@/lib/db/server";
 import { INVITE_MESSAGES } from "@/lib/invites";
 import { InviteCard, InviteProblem } from "@/components/invite/InviteCard";
-import { GitHubSignIn } from "@/components/app/GitHubSignIn";
+import { SignInButton } from "@/components/app/SignInButton";
 import { joinCompany } from "./actions";
 import { JoinForm } from "./JoinForm";
 
@@ -21,8 +21,8 @@ export default async function JoinPage(props: PageProps<"/join/[token]">) {
   if (!user) {
     return (
       <InviteCard>
-        <p className="text-sm text-muted-foreground">You&apos;re invited to join {invite.orgName} on PMA. Sign in with GitHub to accept.</p>
-        <GitHubSignIn next={`/join/${encodeURIComponent(token)}`} />
+        <p className="text-sm text-muted-foreground">You&apos;re invited to join {invite.orgName} on PMA. Sign in to accept.</p>
+        <SignInButton next={`/join/${encodeURIComponent(token)}`} />
       </InviteCard>
     );
   }

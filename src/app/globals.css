@@ -394,3 +394,45 @@ html { color-scheme: light; }
     &.lift:hover { box-shadow: 0 0 0 1px rgb(47 95 208 / 0.34), 0 4px 8px rgb(39 83 190 / 0.08), 0 20px 40px -16px rgb(39 83 190 / 0.5); }
   }
 }
+
+/* ---------- Landing page (components/landing/Landing.tsx) ---------- */
+/* The hero's lines rise in one after another; the Desk follows. */
+.land-stagger > * { animation: rise-in 640ms var(--ease-smooth) both; }
+.land-stagger > :nth-child(2) { animation-delay: 80ms; }
+.land-stagger > :nth-child(3) { animation-delay: 160ms; }
+.land-stagger > :nth-child(4) { animation-delay: 240ms; }
+.land-stagger > :nth-child(5) { animation-delay: 320ms; }
+@keyframes land-rise { from { opacity: 0; transform: translateY(28px) scale(0.985); } to { opacity: 1; transform: none; } }
+.land-rise { animation: land-rise 900ms 260ms var(--ease-smooth) both; }
+/* Cards laid over a screenshot drift a little, as paper would. */
+@keyframes land-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.land-float { animation: land-float 6s ease-in-out infinite; }
+/* Sections fade up as they scroll in, where the browser can tie an animation to scrolling; elsewhere they just show. */
+@keyframes land-reveal { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .land-reveal { animation: land-reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+  }
+}
+/* The loop: each step lights in turn, Feedback to Shipped, rests, and goes round again. An outline, so each chip keeps its own shadow. */
+@keyframes land-loop {
+  0%, 16%, 100% { outline-color: transparent; transform: none; }
+  3%, 11% { outline-color: #7fa2ff; transform: translateY(-2px); }
+}
+.land-loop { outline: 2px solid transparent; outline-offset: 2px; animation: land-loop 9s calc(var(--i) * 1.05s + 0.6s) infinite both; }
+/* The hero: a soft blue light behind the headline and product shot, and the headline's second line in a blue ink. */
+.land-glow {
+  background:
+    radial-gradient(48% 46% at 50% 38%, rgb(58 106 224 / 0.20), transparent 70%),
+    radial-gradient(30% 30% at 18% 22%, rgb(130 80 223 / 0.10), transparent 70%),
+    radial-gradient(30% 30% at 84% 30%, rgb(42 112 70 / 0.07), transparent 70%);
+}
+.land-ink { background: linear-gradient(100deg, #2753be 10%, #4a7cf0 55%, #2753be 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* The product shot leans back a touch and straightens on hover. */
+.land-tilt { transform: perspective(1800px) rotateX(7deg); transform-origin: 50% 0; transition: transform 700ms var(--ease-smooth); }
+.land-tilt:hover { transform: perspective(1800px) rotateX(0deg); }
+.land-float-slow { animation: land-float 8s 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .land-stagger > *, .land-rise, .land-float, .land-float-slow, .land-loop { animation: none; }
+  .land-tilt, .land-tilt:hover { transform: none; transition: none; }
+}
