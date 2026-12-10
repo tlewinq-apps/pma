@@ -121,7 +121,10 @@ describe("the hand-off URLs and the manifest", () => {
     expect(prod.callback_urls).toEqual(["https://pma.example/api/github/callback"]);
     expect(prod.hook_attributes).toEqual({ url: "https://pma.example/api/github/webhook/app", active: true });
     expect(prod.request_oauth_on_install).toBe(false);
-    expect(githubAppManifest({ appUrl: "http://localhost:3000", name: "PMA Dev", redirectUrl: "x", webhook: false }).hook_attributes).toBeUndefined();
+    const dev = githubAppManifest({ appUrl: "http://localhost:3000", name: "PMA Dev", redirectUrl: "x", webhook: false });
+    expect(dev.hook_attributes).toBeUndefined();
+    // GitHub refuses events without a webhook ("Hook url cannot be blank"), so the dev app asks for none.
+    expect(dev.default_events).toEqual([]);
   });
 });
 

@@ -4,7 +4,8 @@
 // request's preview site and its checks, lib/github/live). It subscribes to pull_request, so a merged pull request
 // ships its issue and a pull request carrying a Copy task's "PMA: <short>" line links itself. Installation events
 // reach the webhook whatever it subscribes to. The production app has the webhook; the dev app has none, since GitHub
-// can't reach localhost. An app registered earlier gets the same permissions on its settings page, and each
+// can't reach localhost, and so subscribes to no events: GitHub refuses a manifest with events but no webhook ("Hook url
+// cannot be blank"). An app registered earlier gets the same permissions on its settings page, and each
 // installation accepts them.
 export type GithubAppManifest = {
   name: string; url: string; description: string; public: boolean; redirect_url: string;
@@ -25,6 +26,6 @@ export function githubAppManifest(o: { appUrl: string; name: string; redirectUrl
     request_oauth_on_install: false,
     ...(o.webhook ? { hook_attributes: { url: `${base}/api/github/webhook/app`, active: true } } : {}),
     default_permissions: { contents: "write", pull_requests: "write", deployments: "read", checks: "read", statuses: "read", metadata: "read" },
-    default_events: ["pull_request"],
+    default_events: o.webhook ? ["pull_request"] : [],
   };
 }
