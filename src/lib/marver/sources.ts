@@ -6,7 +6,7 @@ export type ScreenSource = { frame_id: string; title: string | null; description
 
 /**
  * Screens with their Marver TSX, in the order asked. Screens synced before sources were kept read theirs from the
- * canvas (the design repo, or the built-in Celeste one), so drafting works before anyone presses Sync again.
+ * canvas (the design repo, or the built-in Pacely one), so drafting works before anyone presses Sync again.
  */
 export async function screenSources(db: SupabaseClient, projectId: string, frameIds: string[]): Promise<ScreenSource[]> {
   if (!frameIds.length) return [];

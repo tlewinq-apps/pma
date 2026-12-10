@@ -139,7 +139,7 @@ describe("the Desk card's people", () => {
     expect(card({ people_count: 1, audiences: ["parents"] })).toContain("1 person");
     expect(card({ people_count: 2, audiences: ["parents"] })).toContain("2 people");
     expect(card({ people_count: 1, audiences: ["parents"] }, null)).toContain("1 person");
-    // The demo's header says "1 member"; a card without a profile keeps "1 person".
-    expect(DEMO_PROFILE.audience_one).toBe("member");
+    // The demo's header says "1 runner"; a card without a profile keeps "1 person".
+    expect(DEMO_PROFILE.audience_one).toBe("runner");
   });
 });

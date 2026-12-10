@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Dev only: the app on http://127.0.0.1 too, a second cookie jar for trying the demo as a signed-out visitor.
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {
       "*.css": {
@@ -30,6 +31,9 @@ const nextConfig: NextConfig = {
       { source: "/sources/:id", destination: "/feedback/:id", permanent: true },
       // "Projects" became "Work".
       { source: "/:org/:app/projects", destination: "/:org/:app/work", permanent: true },
+      // The public demo's sample app was Celeste (astrology) and is now Pacely (running); old links land on Pacely's Desk.
+      { source: "/demo/celeste", destination: "/demo/pacely", permanent: false },
+      { source: "/demo/celeste/:path*", destination: "/demo/pacely", permanent: false },
     ];
   },
 };

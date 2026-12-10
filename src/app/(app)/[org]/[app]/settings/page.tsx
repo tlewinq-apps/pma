@@ -41,7 +41,7 @@ export default async function SettingsPage(props: PageProps<"/[org]/[app]/settin
   // Only pass what the form needs; never ship the full api_key to the browser. The legacy Slack webhook card is the
   // demo's; a customer app gets it only if it already has a saved webhook (so it can be cleared). A webhook URL can post
   // on its own, so only owners and admins (who can change it) get the whole URL; members see its last four characters.
-  const hook = p.slack_webhook_url && role === "member" ? `Saved webhook ending in ${p.slack_webhook_url.slice(-4)}` : p.slack_webhook_url;
+  const hook = p.slack_webhook_url && (role === "member" || role === "viewer") ? `Saved webhook ending in ${p.slack_webhook_url.slice(-4)}` : p.slack_webhook_url;
   const view = {
     repo_full_name: p.repo_full_name, design_path: p.design_path, watched_branch: p.watched_branch,
     slack_webhook_url: hook, widget_key: p.widget_key, widget_origins: p.widget_origins,
@@ -60,7 +60,7 @@ export default async function SettingsPage(props: PageProps<"/[org]/[app]/settin
     <section className="flex flex-wrap items-center justify-between gap-3 surface p-5">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">Company</h2>
-        <p className="text-sm text-muted-foreground">Everyone in {company.name} can open this app.{role === "member" ? " See who else is in the company." : " Invite teammates and see who's in the company."}</p>
+        <p className="text-sm text-muted-foreground">Everyone in {company.name} can open this app.{role === "member" || role === "viewer" ? " See who else is in the company." : " Invite teammates and see who's in the company."}</p>
       </div>
       <Link href={`/${company.slug}/settings/members`} className={buttonVariants({ variant: "outline" })}><Users aria-hidden />Company members</Link>
     </section>
@@ -72,7 +72,7 @@ export default async function SettingsPage(props: PageProps<"/[org]/[app]/settin
       drafting: backend, canvas: canvas.fromRepo ? canvas.reader.label : null, appUrl, cron: !!process.env.CRON_SECRET,
     }} /> : <ConnectionsCard
       facts={{ repo: p.repo_full_name, branch: p.repo_full_name ? p.watched_branch : null, widgetSources, widgetOrigins: (p.widget_origins ?? []).length }}
-      cards={cards} canEdit={role !== "member"} returnTo={`${base}/settings#connections`} flash={flashFrom(await props.searchParams)}
+      cards={cards} canEdit={role === "owner" || role === "admin"} returnTo={`${base}/settings#connections`} flash={flashFrom(await props.searchParams)}
     />}
     {demo && <SlackAppCard initial={slack} manifest={JSON.stringify(slackManifest(publicUrl ? appUrl : "https://YOUR-APP-URL"), null, 2)} appUrlPublic={publicUrl} />}
     <AlertsCard initial={parseAlertRules(p.alert_rules)} members={await alertMembers(p.id, slackLive)} slackLive={slackLive} customer={!demo} inboxChannel={slack.channels.find((c) => c.role === "inbox")?.name ?? null} />

@@ -16,6 +16,7 @@
     "test:rls": "node --env-file-if-exists=.env.local ./node_modules/vitest/vitest.mjs run -c vitest.rls.config.ts",
     "e2e": "playwright test",
     "eval": "node --env-file-if-exists=.env.local --import tsx eval/run.ts",
+    "setup": "node --env-file-if-exists=.env.local --import tsx scripts/setup.ts",
     "seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "seed:snapshot": "node --env-file-if-exists=.env.local --import tsx scripts/seed-snapshot.ts",
@@ -26,6 +27,7 @@
     "embed:snapshot": "node --env-file-if-exists=.env.local --import tsx scripts/embed-snapshot.ts",
     "demo:audio": "node --import tsx scripts/demo/make-sample-audio.ts",
     "design:pack": "node --import tsx scripts/demo/pack-design.ts",
+    "demo:mockups": "node --import tsx scripts/demo/make-mockups.ts",
     "github:app": "node --env-file-if-exists=.env.local --import tsx scripts/github-app.ts"
   },
   "dependencies": {

@@ -31,7 +31,7 @@ export type CheckCopy = {
   nextRunning: string;
   /** The proposals message header after the count: "3 ways to fix it". */
   ways: string;
-  /** The write-your-own form. writePlaceholder is the demo's Celeste example: read it through writePlaceholder(),
+  /** The write-your-own form. writePlaceholder is the demo's Pacely example: read it through writePlaceholder(),
    *  which gives any other app an example that fits any product (the Slack modal that uses it is the demo's Slack). */
   writeTitle: string;
   writeLabel: string;
@@ -55,7 +55,7 @@ export const CHECKS: Record<IssueType, CheckCopy> = {
     next: "Scope it to see who wants it and the smallest useful version. Proposals follow on their own.",
     nextRunning: "Scoping. Proposals arrive when it finishes.",
     ways: "build it", writeTitle: "Write a proposal", writeLabel: "What would you build?",
-    writePlaceholder: "A reminder on the evening of each full moon, set under Notifications.",
+    writePlaceholder: "Planned rest days keep the streak, and Streak at risk stays quiet on them.",
   },
   add_on: {
     button: "Find where it fits", waiting: "Needs a home", running: "Finding where it fits", step: "Find where it fits",
@@ -64,7 +64,7 @@ export const CHECKS: Record<IssueType, CheckCopy> = {
     next: "Find where it fits: the screen it extends and what it touches. Proposals follow on their own.",
     nextRunning: "Finding where it fits. Proposals arrive when it finishes.",
     ways: "add it", writeTitle: "Write a proposal", writeLabel: "What would you add, and where?",
-    writePlaceholder: "Filter chips above past journal entries: New moon, Full moon, Eclipse.",
+    writePlaceholder: "Chips above Past workouts: Long run, Intervals, Easy run.",
   },
   streamline: {
     button: "Map the steps", waiting: "Needs mapping", running: "Mapping the steps", step: "Map the steps",
@@ -73,7 +73,7 @@ export const CHECKS: Record<IssueType, CheckCopy> = {
     next: "Map the steps to see where people stall. Proposals follow on their own.",
     nextRunning: "Mapping the steps. Proposals arrive when it finishes.",
     ways: "simplify it", writeTitle: "Write a proposal", writeLabel: "How would you make it simpler?",
-    writePlaceholder: "A Compare button on each friend's row, so it takes one tap.",
+    writePlaceholder: "A Challenge button on each friend's row, so it takes one tap.",
   },
 };
 
@@ -84,7 +84,7 @@ export const checkOf = (type: string): CheckCopy => CHECKS[isType(type) ? type :
 /** The refusal while proposals wait on the first step. */
 export const checkFirst = (type: string) => `${checkOf(type).button} first. Proposals are written from what it finds.`;
 
-/** The write-your-own placeholder: the demo's Celeste examples, or one that fits any app. */
+/** The write-your-own placeholder: the demo's Pacely examples, or one that fits any app. */
 const ANY_APP_PLACEHOLDER: Record<IssueType, string> = {
   bug: "Show a Retry button when the page can't load, instead of a blank screen.",
   new_feature: "Let people save a search and get a notification when something new matches it.",

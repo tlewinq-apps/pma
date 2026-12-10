@@ -6,6 +6,7 @@ import { RememberApp } from "@/components/app/RememberApp";
 import { LAST_APP_COOKIE, requireApp } from "@/lib/db/app";
 import { slackInviteFor } from "@/lib/slack/ownership";
 import { profileOf } from "@/lib/product/profile";
+import { DemoBanner } from "@/components/app/DemoBanner";
 
 // The frame: the sidebar sits on the grained stone ground and the page is one raised sheet beside it. The sheet is the
 // scroll container, so its rounded edge stays put while the page scrolls. Nothing here may take a transform or filter:
@@ -27,8 +28,9 @@ export default async function AppLayout(props: LayoutProps<"/[org]/[app]">) {
     <AppProvider value={value}>
       <div className="ground flex h-dvh overflow-hidden">
         <Sidebar email={ctx.email} slackInvite={invite} />
-        <main id="sheet" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background shadow-sheet md:my-2 md:mr-2 md:rounded-2xl">{props.children}</main>
-        <Tour hasInvite={!!invite} email={ctx.email || null} audience={{ one: profile.audience_one, many: profile.audience }} />
+        <main id="sheet" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background shadow-sheet md:my-2 md:mr-2 md:rounded-2xl">{ctx.role === "viewer" && <DemoBanner />}{props.children}</main>
+        {/* A demo visitor is anonymous: no email for Slack to know, so no Join Slack step. */}
+        <Tour hasInvite={!!invite && ctx.role !== "viewer"} email={ctx.email || null} audience={{ one: profile.audience_one, many: profile.audience }} demo={ctx.role === "viewer"} />
         <GlareTracker />
         <RememberApp name={LAST_APP_COOKIE} value={`${ctx.org.slug}/${ctx.project.slug}`} />
         {widgetKey && <script src="/widget.js" data-project={widgetKey} async />}

@@ -94,9 +94,9 @@ describe("the demo's design agent", () => {
     const frames = [{ frame_id: "friends/list", title: "Friends", source: frameSrc("friends/list") }];
     await draftEndResult(rec({ frame_id: "friends/list", tsx: proposed, changed: "c" }), brief, frames, { profile: DEMO_PROFILE, size: PHONE_FRAME });
     const end: DraftedFrame = { frame_id: "friends/list", source: proposed, frame: parseFrame(proposed), changed: "c" };
-    const flow = { title: "Compare with a friend", frames: ["today/index", "friends/list", "compatibility/match"].map((id) => ({ frame_id: id, title: id, source: frameSrc(id) })) };
+    const flow = { title: "Challenge a friend", frames: ["today/index", "friends/list", "challenge/head-to-head"].map((id) => ({ frame_id: id, title: id, source: frameSrc(id) })) };
     const step = (change: string, frame_id: string) => ({ change, frame_id, title: frame_id, caption: "c", brief: "b" });
-    const plan = await planFlow(rec({ steps: [step("same", "today/index"), step("same", "friends/list"), step("new", "friends/compare-sheet"), step("changed", "compatibility/match")] }), brief, flow, end, DEMO_PROFILE);
+    const plan = await planFlow(rec({ steps: [step("same", "today/index"), step("same", "friends/list"), step("new", "friends/compare-sheet"), step("changed", "challenge/head-to-head")] }), brief, flow, end, DEMO_PROFILE);
     await draftFlowFrame(rec({ tsx: proposed }), brief, plan[2], { frame_id: "friends/list", title: "Reference", source: proposed }, end, DEMO_PROFILE);
     await draftFlowFrame(rec({ tsx: proposed }), brief, plan[3], flow.frames[2], end, DEMO_PROFILE);
     expect(calls).toEqual(demoAgentCalls);
@@ -106,7 +106,7 @@ describe("the demo's design agent", () => {
     await draftEndResult(llm, brief, [{ frame_id: "code/studio-result", title: "Studio result", source: TODAY }], { profile: closet, size: WEB_FRAME });
     const a = asked(llm, 0);
     expect(a.system).toBe(frameRulesFor(closet, WEB_FRAME));
-    expect(`${a.user} ${JSON.stringify(z.toJSONSchema(a.schema))}`).not.toMatch(/parent|member|Celeste/i);
+    expect(`${a.user} ${JSON.stringify(z.toJSONSchema(a.schema))}`).not.toMatch(/parent|member|Pacely/i);
     expect(a.user).toContain("shoppers");
   });
 });

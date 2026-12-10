@@ -58,7 +58,7 @@ export function queryOf(sp: Record<string, string | string[] | undefined>, witho
   return text ? `?${text}` : "";
 }
 
-/** The in-app part of a pathname: "/demo/celeste/issues/1" under that base is "/issues/1", and the base alone is "/". */
+/** The in-app part of a pathname: "/demo/pacely/issues/1" under that base is "/issues/1", and the base alone is "/". */
 export function inAppPath(pathname: string, base: string): string {
   const p = pathname.toLowerCase(), b = base.toLowerCase();
   if (p === b || p === b + "/") return "/";

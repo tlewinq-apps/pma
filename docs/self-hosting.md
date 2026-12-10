@@ -75,7 +75,7 @@ Tokens are stored in Supabase Vault, never in a table.
 
 ## 7. The demo company (optional)
 
-To show the built-in Celeste sample on your copy, make yourself its owner and load the ready-made data (no Claude calls). Both scripts write to production, so they need `PMA_ALLOW_PROD=1`:
+To show the built-in Pacely sample on your copy, make yourself its owner and load the ready-made data (no Claude calls). Both scripts write to production, so they need `PMA_ALLOW_PROD=1`:
 
 ```bash
 PMA_ALLOW_PROD=1 node --env-file=.env.prod.local --import tsx scripts/create-user.ts <your GitHub email> --owner

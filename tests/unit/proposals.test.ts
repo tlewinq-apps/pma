@@ -111,10 +111,10 @@ describe("provenanceLabel", () => {
 
 describe("audienceNoun", () => {
   it("names who the change is for", () => {
-    expect(audienceNoun(["users"], DEMO_PROFILE)).toBe("member");
+    expect(audienceNoun(["users"], DEMO_PROFILE)).toBe("runner");
     expect(audienceNoun(["staff"], DEMO_PROFILE)).toBe("staff member");
-    expect(audienceNoun([], DEMO_PROFILE)).toBe("member");
-    expect(audienceNoun(["leadership", "users"], DEMO_PROFILE)).toBe("member");
+    expect(audienceNoun([], DEMO_PROFILE)).toBe("runner");
+    expect(audienceNoun(["leadership", "users"], DEMO_PROFILE)).toBe("runner");
   });
 });
 
@@ -135,9 +135,9 @@ describe("peopleWords", () => {
     expect(peopleWords(2, ["users"], generic)).toBe("2 people");
     expect(peopleWords(0, [], generic)).toBe("0 people");
   });
-  it("counts the demo's members", () => {
-    expect(peopleWords(1, ["users"], DEMO_PROFILE)).toBe("1 member");
-    expect(peopleWords(4, ["users"], DEMO_PROFILE)).toBe("4 members");
+  it("counts the demo's runners", () => {
+    expect(peopleWords(1, ["users"], DEMO_PROFILE)).toBe("1 runner");
+    expect(peopleWords(4, ["users"], DEMO_PROFILE)).toBe("4 runners");
   });
 });
 
@@ -150,9 +150,9 @@ describe("peopleLabelFor", () => {
     expect(peopleLabelFor(1, ["users"], profileOf({ kind: "customer", product_profile: null, name: "Closet" }))).toBe("1 person");
     expect(peopleLabelFor(2, ["users"], profileOf({ kind: "customer", product_profile: null, name: "Closet" }))).toBe("2 people");
   });
-  it("counts the demo's members, and keeps an app with no profile at person and people", () => {
-    expect(peopleLabelFor(1, ["users"], DEMO_PROFILE)).toBe("1 member");
-    expect(peopleLabelFor(4, ["users"], DEMO_PROFILE)).toBe("4 members");
+  it("counts the demo's runners, and keeps an app with no profile at person and people", () => {
+    expect(peopleLabelFor(1, ["users"], DEMO_PROFILE)).toBe("1 runner");
+    expect(peopleLabelFor(4, ["users"], DEMO_PROFILE)).toBe("4 runners");
     expect(peopleLabelFor(1, ["users"], null)).toBe("1 person");
     expect(peopleLabelFor(0, [], undefined)).toBe("0 people");
   });
@@ -173,7 +173,7 @@ describe("peopleTextFor (Slack's cards and alerts)", () => {
     expect(peopleTextFor(plain, 2, [{ audience: "users" }])).toBe("2 people");
   });
   it("is nothing for the demo, or when the app didn't load, so their messages keep person and people", () => {
-    expect(peopleTextFor({ kind: "demo", name: "Celeste", product_profile: null }, 1, [{ audience: "users" }])).toBeUndefined();
+    expect(peopleTextFor({ kind: "demo", name: "Pacely", product_profile: null }, 1, [{ audience: "users" }])).toBeUndefined();
     expect(peopleTextFor(null, 1, [])).toBeUndefined();
     expect(peopleTextFor(undefined, 1, [])).toBeUndefined();
   });

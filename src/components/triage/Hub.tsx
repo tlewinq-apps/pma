@@ -29,9 +29,9 @@ function writePinned(v: ViewId[]) {
 }
 
 /** The desk: views across the top, the Urgent rail on top, then one sliding rail per type (bugs first), keyboard-first navigation. */
-export function Hub({ issues, filteredCount, meEmail, initialView, focusId, feedbackFrom = "Member feedback", profile = null }: {
+export function Hub({ issues, filteredCount, meEmail, initialView, focusId, feedbackFrom = "Runner feedback", profile = null }: {
   issues: IssueCardData[]; filteredCount: number; meEmail: string | null; initialView: ViewId; focusId: string | null;
-  /** Whose feedback the Desk sorts, in the app's words: "Member feedback" (the demo), "Feedback from shoppers", or "Feedback". */
+  /** Whose feedback the Desk sorts, in the app's words: "Runner feedback" (the demo), "Feedback from shoppers", or "Feedback". */
   feedbackFrom?: string;
   /** A customer app's product profile, so each card counts people in its audience words. The demo passes none. */
   profile?: ProductProfile | null;

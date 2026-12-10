@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "flow-set-up-your-plan",
+  "title": "Set up your plan",
+  "description": "A new runner's first steps, from their goal and training days to Today and their reminders.",
+  "order": 1,
+  "auto": false,
+  "nodes": [
+    {
+      "frame": "onboarding/plan",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "frame": "today/index",
+      "x": 470,
+      "y": 0
+    },
+    {
+      "frame": "settings/reminders",
+      "x": 940,
+      "y": 0
+    }
+  ]
+}

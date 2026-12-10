@@ -11,7 +11,7 @@ async function main() {
   const labels = JSON.parse(readFileSync("eval/fixtures/labels.json", "utf8")) as { source: string; match: string; type: string }[];
   const preds: { quote: string; type: string }[] = [];
   for (const s of sources) {
-    // The eval data is the Celeste demo set.
+    // The eval data is the Pacely demo set.
     const units = await extractUnits(callStructured, { rawText: s.raw_text, author: s.author, channel: s.channel }, DEMO_PROFILE);
     const cls = await classifyUnits(callStructured, units, { jobs: [], fewShots: "", product: DEMO_PRODUCT });
     const byIdx = new Map(cls.map((c) => [c.index, c.type]));

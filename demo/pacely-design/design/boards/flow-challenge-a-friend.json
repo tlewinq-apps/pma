@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "flow-challenge-a-friend",
+  "title": "Challenge a friend",
+  "description": "Starting a head-to-head challenge with a friend from Today.",
+  "order": 3,
+  "auto": false,
+  "nodes": [
+    {
+      "frame": "today/index",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "frame": "friends/list",
+      "x": 470,
+      "y": 0
+    },
+    {
+      "frame": "challenge/head-to-head",
+      "x": 940,
+      "y": 0
+    }
+  ]
+}

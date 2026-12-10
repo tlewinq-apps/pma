@@ -143,6 +143,16 @@ describe("the App's webhook", () => {
   });
 });
 
+describe("the demo repository's PR webhook", () => {
+  it("answers not configured, not a crash, on a deployment without its secret", async () => {
+    vi.stubEnv("GITHUB_WEBHOOK_SECRET", "");
+    vi.resetModules();
+    const { POST } = await import("@/app/api/github/webhook/route");
+    const res = await POST(new Request("https://pma.example/api/github/webhook", { method: "POST", body: "{}", headers: { "x-github-event": "pull_request" } }));
+    expect(res.status).toBe(404);
+  });
+});
+
 describe("the App's webhook, for Build it", () => {
   it("hands pull_request events to the issue rules and keeps accepted permissions", async () => {
     vi.stubEnv("GITHUB_APP_WEBHOOK_SECRET", "whsec");

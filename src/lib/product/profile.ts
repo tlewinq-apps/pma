@@ -1,12 +1,12 @@
 // What an app is, in its own words: the product profile (projects.product_profile, migration 0022) that every prompt
-// and the audience words on screen are written from. The demo app (kind 'demo') is always Celeste, the sample
-// astrology app; any other app reads its stored profile, or a generic one until it has one. Pure and dependency-free:
+// and the audience words on screen are written from. The demo app (kind 'demo') is always Pacely, the sample
+// running app; any other app reads its stored profile, or a generic one until it has one. Pure and dependency-free:
 // shared by the pipeline (server) and the analysis panels (client).
 
 export const PLATFORMS = ["web", "mobile", "web and mobile"] as const;
 export type ProductProfile = { name: string; one_liner: string; audience: string; audience_one: string; platform: (typeof PLATFORMS)[number] };
 
-export const DEMO_PROFILE: ProductProfile = Object.freeze({ name: "Celeste", one_liner: "an astrology app with daily horoscopes, birth charts and compatibility readings", audience: "members", audience_one: "member", platform: "mobile" });
+export const DEMO_PROFILE: ProductProfile = Object.freeze({ name: "Pacely", one_liner: "a running app with training plans, streaks and challenges with friends, and a Plus subscription", audience: "runners", audience_one: "runner", platform: "mobile" });
 /** Until an app is described. Its audience words are "people" and "person": the editor doesn't ask for them, so an app
  *  whose profile was never drafted from its repository keeps these. */
 export const GENERIC_PROFILE: ProductProfile = Object.freeze({ name: "this app", one_liner: "a software product", audience: "people", audience_one: "person", platform: "web" });
@@ -29,7 +29,7 @@ export function parseProfile(v: unknown): ProductProfile | null {
 
 export type ProfileSource = { kind: string; product_profile: unknown; name: string };
 
-/** The demo app is always Celeste; any other app its stored profile, or the generic one named after the app. */
+/** The demo app is always Pacely; any other app its stored profile, or the generic one named after the app. */
 export function profileOf(project: ProfileSource): ProductProfile {
   if (project.kind === "demo") return DEMO_PROFILE;
   return parseProfile(project.product_profile) ?? { ...GENERIC_PROFILE, name: project.name };
@@ -49,7 +49,7 @@ export type AppProduct = { profile: ProductProfile; audiences: readonly string[]
 export function productOf(project: ProfileSource): AppProduct {
   return { profile: profileOf(project), audiences: CUSTOMER_AUDIENCES };
 }
-/** The demo app's, for callers whose data is the Celeste set (the eval, tests). */
+/** The demo app's, for callers whose data is the Pacely set (the eval, tests). */
 export const DEMO_PRODUCT: AppProduct = Object.freeze({ profile: DEMO_PROFILE, audiences: DEMO_AUDIENCES });
 
 /**

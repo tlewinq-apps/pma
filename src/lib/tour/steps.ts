@@ -26,7 +26,7 @@ export type TourCard = {
 };
 export type TourInput = {
   state: TourState | null;
-  /** The open app's base ("/demo/celeste"); the card's links go inside it. */
+  /** The open app's base ("/demo/pacely"); the card's links go inside it. */
   base: string;
   /** Where the reader is inside the app, with the base taken off: "/" is the Desk, "/issues/<id>" an issue. */
   path: string;
@@ -40,6 +40,8 @@ export type TourInput = {
   audience?: { one: string; many: string };
   /** The tour issue's mock-up is a customer app's approximate one, drawn from its code: approving it ships nothing. */
   approximate?: boolean;
+  /** A visitor to the public demo: the buttons play out in their browser (lib/demo/sim.ts) and nothing is saved. */
+  demo?: boolean;
 };
 
 const tour = (name: string) => `[data-tour="${name}"]`;
@@ -82,7 +84,9 @@ export function tourCard(i: TourInput): TourCard | null {
 
   if (step === 1) return card({
     step, kind: "do", title: "A quick tour", targets: [],
-    body: `We'll take one real issue, "${s.title}", from what ${/^[aeiou]/i.test(one) ? "an" : "a"} ${one} said to a shipped fix. You press the real buttons, and each step waits for you.`,
+    body: i.demo
+      ? `We'll take one issue, "${s.title}", from what ${/^[aeiou]/i.test(one) ? "an" : "a"} ${one} said to a shipped fix. You press the real buttons and each step waits for you. In this demo they play out in your browser, so nothing is saved and a refresh starts over.`
+      : `We'll take one real issue, "${s.title}", from what ${/^[aeiou]/i.test(one) ? "an" : "a"} ${one} said to a shipped fix. You press the real buttons, and each step waits for you.`,
     primary: { label: "Start", action: "next" },
   });
   if (step === 2) return card({
@@ -138,14 +142,18 @@ export function tourCard(i: TourInput): TourCard | null {
       step, kind: "wait", title: "Drawing the mockup", targets: [], primary: null,
       body: i.approximate
         ? "PMA is drawing your screen from its code, then the change over it. It can take a minute or two, and this card moves on when it's ready."
-        : "PMA is changing the real Marver screen. It can take up to a minute, and this card moves on when it's ready.",
+        : i.demo
+          ? "PMA is drawing the change on the real screen. In the demo it takes a few seconds, and this card moves on when it's ready."
+          : "PMA is changing the real Marver screen. It can take up to a minute, and this card moves on when it's ready.",
     });
     case "review": case "in_review": return i.approximate ? card({
       step, kind: "do", title: "Approve it, or ask for changes", targets: [tour("approve")], primary: null,
       body: "The changes are marked on PMA's drawing of your screen. Approve the mock-up to say this is the change to build, then choose how it gets built. Approving ships nothing, and nobody who raised it is told yet. Or Request changes with a note.",
     }) : card({
       step, kind: "do", title: "Approve it, or ask for changes", targets: [tour("approve")], primary: null,
-      body: "The changes are outlined in orange on the real screen. Approve to ship it, or Request changes with a note. Create full flow draws the whole journey if you want to see more.",
+      body: i.demo
+        ? "Current is the screen today; Proposed has the change outlined in blue. Approve to ship it, or Request changes with a note to have it drawn again."
+        : "The changes are outlined in blue on the real screen. Approve to ship it, or Request changes with a note. Create full flow draws the whole journey if you want to see more.",
     });
     // Only a customer app's approved mock-up gets here: it is built from the hand-off, and nobody is told until it ships.
     case "ready_to_build": return card({
@@ -153,7 +161,11 @@ export function tourCard(i: TourInput): TourCard | null {
       body: "The mock-up is approved. Copy or download the task for Claude Code to hand it to whoever builds it, then link the pull request here. It ships when that pull request merges. After that, Work shows what you own, and Start here brings this tour back.",
       primary: { label: "Finish", action: "finish" },
     });
-    case "shipped": return card({
+    case "shipped": return i.demo ? card({
+      step, kind: "do", title: "Shipped", targets: [],
+      body: `That's the loop, from what ${many} said to a fix. On your own app the approved change ships when its pull request merges, and everyone who raised it hears back in their own Slack thread. To try it there, press Try it on your own app at the top.`,
+      primary: { label: "Finish", action: "finish" },
+    }) : card({
       step, kind: "do", title: "Shipped", targets: [tour("open-in-slack")],
       body: "Everyone who raised it on Slack was told in their own thread. Open the thread to see the whole story. After that, Work shows what you own, Flows shows each journey, and Start here brings this tour back.",
       primary: { label: "Finish", action: "finish" },

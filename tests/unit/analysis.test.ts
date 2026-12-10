@@ -29,14 +29,14 @@ const classMessages = (): AnalysisInput => ({
 });
 
 describe("analyseIssue", () => {
-  it("reads the demo bug as urgent, a core flow for members, and easy to fix", () => {
+  it("reads the demo bug as urgent, a core flow for runners, and easy to fix", () => {
     const a = analyseIssue(classMessages(), NOW)!;
     // A blocker one person reported yesterday: 8.5 + 1.5 × log2(2)/log2(11) = 8.93.
     expect([a.urgency.score, a.stakeholders.score, a.fixability.score]).toEqual([9, 7, 8]);
     expect(a.urgency.word).toBe("Act this week");
-    expect(a.stakeholders.word).toBe("Members on a core flow");
+    expect(a.stakeholders.word).toBe("Runners on a core flow");
     expect(a.fixability.word).toBe("Easy: one screen");
-    expect(a.verdict).toBe("Act this week: it blocks members on a core flow, and the fix looks small.");
+    expect(a.verdict).toBe("Act this week: it blocks runners on a core flow, and the fix looks small.");
   });
 
   it("keeps today's why-it-matters sentences as the reasons", () => {
@@ -46,7 +46,7 @@ describe("analyseIssue", () => {
     expect(a.urgency.reasons[2]).toEqual({ lead: "1 person in 30 days", text: "" });
     expect(a.urgency.reasons[3].lead).toBe("Last heard today");
     expect(a.stakeholders.reasons[0]).toEqual({ lead: "1 person", text: "Jordan Lee (Support call)." });
-    expect(a.stakeholders.reasons[2]).toEqual({ lead: "Members", text: "Both pieces came from members." });
+    expect(a.stakeholders.reasons[2]).toEqual({ lead: "Runners", text: "Both pieces came from runners." });
     expect(a.fixability.reasons.map((r) => r.lead)).toEqual(["One screen", "Specific", "Unconfirmed"]);
     expect(a.fixability.parts).toContainEqual({ label: "Screen match", value: "Strong match" });
   });
@@ -113,14 +113,14 @@ describe("analyseIssue", () => {
       breakdown: { ...classMessages().breakdown!, severity: 2, reach: 0.5, inputs: { ...classMessages().breakdown!.inputs!, severity: 2, reach: 0.5, peopleCount: 3, distinctPeople: 3 } },
     }, NOW)!;
     expect(a.fixability.name).toBe("Ease to build");
-    expect(a.verdict).toBe("When there's room: 3 members ask for it on an occasional flow, and it's a real build.");
+    expect(a.verdict).toBe("When there's room: 3 runners ask for it on an occasional flow, and it's a real build.");
   });
 
   it("names a mix of audiences", () => {
     const i = classMessages();
     const a = analyseIssue({ ...i, units: [...i.units, { ...i.units[0], audience: "staff", speakers: ["Ms. Rivera"] }] }, NOW)!;
-    expect(a.stakeholders.word).toBe("Members and staff on a core flow");
-    expect(a.stakeholders.reasons).toContainEqual({ lead: "Mixed", text: "2 members and 1 staff member." });
+    expect(a.stakeholders.word).toBe("Runners and staff on a core flow");
+    expect(a.stakeholders.reasons).toContainEqual({ lead: "Mixed", text: "2 runners and 1 staff member." });
   });
 });
 
@@ -183,13 +183,13 @@ describe("a customer app's audience words", () => {
     expect(asking({ ...three, units: three.units.map((u) => ({ ...u, audience: "staff" })) })).toBe("3 staff members ask for it on an occasional flow, and it's a real build.");
   });
 
-  it("counts the demo's people as members, and says person without a profile", () => {
+  it("counts the demo's people as runners, and says person without a profile", () => {
     const base = classMessages();
     const without = analyseIssue(base, NOW)!;
     const withDemo = analyseIssue({ ...base, profile: DEMO_PROFILE }, NOW)!;
     expect(people(without)).toEqual({ urgency: "1 person in 30 days", stakeholders: "1 person", part: "1 person" });
-    expect(people(withDemo)).toEqual({ urgency: "1 member in 30 days", stakeholders: "1 member", part: "1 member" });
-    expect(withDemo.verdict).toBe("Act this week: it blocks members on a core flow, and the fix looks small.");
+    expect(people(withDemo)).toEqual({ urgency: "1 runner in 30 days", stakeholders: "1 runner", part: "1 runner" });
+    expect(withDemo.verdict).toBe("Act this week: it blocks runners on a core flow, and the fix looks small.");
     expect(withDemo.verdict).toBe(without.verdict);
   });
 });
@@ -211,7 +211,7 @@ describe("bands", () => {
     expect([outOf10(-1), outOf10(0.74), outOf10(2)]).toEqual([0, 7, 10]);
   });
   it("counts people in the right noun", () => {
-    expect([audienceCount("users", 1), audienceCount("staff", 2), audienceCount(null, 3)]).toEqual(["1 member", "2 staff members", "3 people"]);
+    expect([audienceCount("users", 1), audienceCount("staff", 2), audienceCount(null, 3)]).toEqual(["1 runner", "2 staff members", "3 people"]);
   });
 });
 

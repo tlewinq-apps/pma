@@ -1,0 +1,127 @@
+{
+  "project": {
+    "name": "pacely-design"
+  },
+  "boards": [
+    {
+      "name": "flow-set-up-your-plan",
+      "title": "Set up your plan",
+      "description": "A new runner's first steps, from their goal and training days to Today and their reminders."
+    },
+    {
+      "name": "flow-change-your-plan",
+      "title": "Change your plan",
+      "description": "Moving a race date or training days from Progress."
+    },
+    {
+      "name": "flow-challenge-a-friend",
+      "title": "Challenge a friend",
+      "description": "Starting a head-to-head challenge with a friend from Today."
+    },
+    {
+      "name": "flow-start-a-trial",
+      "title": "Start a Plus trial",
+      "description": "Starting a Pacely Plus free trial from Today."
+    }
+  ],
+  "scenes": [
+    {
+      "name": "challenge",
+      "frames": 1
+    },
+    {
+      "name": "friends",
+      "frames": 1
+    },
+    {
+      "name": "onboarding",
+      "frames": 1
+    },
+    {
+      "name": "plus",
+      "frames": 1
+    },
+    {
+      "name": "progress",
+      "frames": 1
+    },
+    {
+      "name": "settings",
+      "frames": 1
+    },
+    {
+      "name": "today",
+      "frames": 1
+    },
+    {
+      "name": "workout",
+      "frames": 1
+    }
+  ],
+  "frames": [
+    {
+      "id": "challenge/head-to-head",
+      "file": "design/scenes/challenge/head-to-head.tsx",
+      "kind": "tsx",
+      "scene": "challenge",
+      "title": "Challenge",
+      "description": "You and a friend: which challenge (most distance this week, fastest 5K), who leads, both progress bars, Send a cheer; ends on Sunday"
+    },
+    {
+      "id": "friends/list",
+      "file": "design/scenes/friends/list.tsx",
+      "kind": "tsx",
+      "scene": "friends",
+      "title": "Friends",
+      "description": "Friends with their distance this week; tap a friend to open a challenge; Add a friend"
+    },
+    {
+      "id": "onboarding/plan",
+      "file": "design/scenes/onboarding/plan.tsx",
+      "kind": "tsx",
+      "scene": "onboarding",
+      "title": "Your plan",
+      "description": "Goal, race date, training days as chips, reminder time, Continue; a small I'm not training for a race link. Also opens from Edit plan"
+    },
+    {
+      "id": "plus/paywall",
+      "file": "design/scenes/plus/paywall.tsx",
+      "kind": "tsx",
+      "scene": "plus",
+      "title": "Pacely Plus",
+      "description": "What Plus adds (full training plans, audio coaching, advanced stats), the 7 day free trial, Start free trial, Restore purchase"
+    },
+    {
+      "id": "progress/stats",
+      "file": "design/scenes/progress/stats.tsx",
+      "kind": "tsx",
+      "scene": "progress",
+      "title": "Progress",
+      "description": "Weekly distance bars for six weeks, personal bests, training load and VO2 max, Share progress, Edit plan"
+    },
+    {
+      "id": "settings/reminders",
+      "file": "design/scenes/settings/reminders.tsx",
+      "kind": "tsx",
+      "scene": "settings",
+      "title": "Reminders",
+      "description": "Workout reminder push and the time it is sent, Streak at risk alerts, Friend activity"
+    },
+    {
+      "id": "today/index",
+      "file": "design/scenes/today/index.tsx",
+      "kind": "tsx",
+      "scene": "today",
+      "title": "Today",
+      "description": "Today's planned workout with Start workout, the streak, the weekly distance goal, Friends and Log shortcuts, a Try Plus banner"
+    },
+    {
+      "id": "workout/summary",
+      "file": "design/scenes/workout/summary.tsx",
+      "kind": "tsx",
+      "scene": "workout",
+      "title": "Workout summary",
+      "description": "After a run: distance, time and pace, how it felt as chips, a note, Save workout; past workouts listed by date"
+    }
+  ]
+}

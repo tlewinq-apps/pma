@@ -32,7 +32,7 @@ export type IssueDetail = {
     inputs?: ScoreInputs; points?: Record<FactorKey, number>; signals?: SignalCounts;
   } | null;
   owner_id: string | null; owner_email: string | null;
-  /** `profile`: what the app is (profileOf), for the audience words on screen. `kind`: "demo" for the Celeste demo
+  /** `profile`: what the app is (profileOf), for the audience words on screen. `kind`: "demo" for the Pacely demo
    *  app (its first step is simulated), else the app reads its own repository. */
   project: { kind: string; repo_full_name: string | null; design_path: string | null; weights: Weights | null; profile: ProductProfile;
     /** The company's saved answer to "How should this be built?" for this app (projects.settings.build), or null,

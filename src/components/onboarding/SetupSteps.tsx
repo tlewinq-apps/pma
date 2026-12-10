@@ -76,7 +76,7 @@ export function stepContent(key: SetupStepKey, c: StepContext): Content {
     case "intro": return {
       title: "Welcome to PMA", done, nextLabel: c.demo || done ? "Continue" : "Start setup",
       lead: c.demo
-        ? <>PMA turns what Celeste&apos;s members say into shipped fixes. The demo is set up already: walk through how feedback is sorted, join its Slack, then take the tour.</>
+        ? <>PMA turns what Pacely&apos;s members say into shipped fixes. The demo is set up already: walk through how feedback is sorted, join its Slack, then take the tour.</>
         : <>PMA turns {c.who} into shipped fixes. These steps set up {c.appName}: your repository and Claude key, then the tools your team already uses, then your first feedback. About five minutes; anything optional can wait for Settings.</>,
       children: (
         <ol className="grid gap-3 sm:grid-cols-3">

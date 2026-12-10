@@ -6,23 +6,23 @@ import type { Transcript } from "./types";
 export const SAMPLE_RECORDINGS: { file: string; title: string; who: string; where: string; participants: string }[] = [
   {
     "file": "member-community-call.mp3",
-    "title": "Member community call",
+    "title": "Runner community call",
     "who": "Dani",
     "where": "Monthly community call",
-    "participants": "Dani (staff), Priya Nair (member), Tom Becker (member), Elena Costa (member)"
+    "participants": "Dani (staff), Priya Nair (runner), Tom Becker (runner), Elena Costa (runner)"
   },
   {
     "file": "member-call-signed-out.mp3",
-    "title": "Member phone call",
+    "title": "Runner phone call",
     "who": "Noah Kim",
     "where": "Support call",
-    "participants": "Jess (staff), Noah Kim (member)"
+    "participants": "Jess (staff), Noah Kim (runner)"
   }
 ];
 
 export const SAMPLE_TRANSCRIPTS: Record<string, Transcript> = {
-  "d10fc7a884315a85076f6853afcd68f669c2e52a0b926e3e0f55158cf8cb3654": {
-    "text": "Participants: Dani (staff), Priya Nair (member), Tom Becker (member), Elena Costa (member)\n\nDani: Hi everyone, thanks for joining the community call. I'm Dani from the Celeste team. We'd love to hear how the app is working for you this month, the good and the bad.\nPriya Nair: I'm Priya. Honestly, my birth details are the big one for me. I fixed the spelling of my birth city, pressed continue, and my birth time went back to twelve noon. My rising sign changed and I didn't notice for a week, so every reading was wrong.\nTom Becker: Tom here. Same thing happened to me when I corrected my birth place. The time reset to twelve. I don't trust the edit screen any more, so I check my chart every single time I change anything.\nElena Costa: Elena. It happened to me too, twice this month. You save, and the time is just gone.\nDani: That's really useful, thank you. Anything else?\nTom Becker: Compatibility readings. I do one with my partner and it's gone as soon as I leave the screen. I'd love to keep them.\nElena Costa: And I'd love to add my transits to my phone's calendar, so I can see a tricky day coming next to my work meetings.\nPriya Nair: To be fair, the daily reading is lovely now. It feels personal, and it's the first thing I open in the morning.\nDani: Lovely. I'll pass all of this on to the product team. Thanks, everyone.",
+  "b3bd466d7f6220d256b366c7f8a9e250ea600ffdfb104e3723c9859f18665d93": {
+    "text": "Participants: Dani (staff), Priya Nair (runner), Tom Becker (runner), Elena Costa (runner)\n\nDani: Hi everyone, thanks for joining the community call. I'm Dani from the Pacely team. We'd love to hear how the app is working for you this month, the good and the bad.\nPriya Nair: I'm Priya. Honestly, my plan is the big one for me. I moved my race date by one week, pressed continue, and my training days went back to every day. I didn't notice for a week, so I ran on all my rest days.\nTom Becker: Tom here. Same thing happened to me when I changed my race date. The days reset to all seven. I don't trust the edit screen any more, so I check my plan every single time I change anything.\nElena Costa: Elena. It happened to me too, twice this month. You save, and your rest days are just gone.\nDani: That's really useful, thank you. Anything else?\nTom Becker: Challenges. I race my brother every week and it's gone as soon as Sunday ends. I'd love to just hit rematch.\nElena Costa: And I'd love to add my planned runs to my phone's calendar, so I can see a long run coming next to my work meetings.\nPriya Nair: To be fair, the streak is lovely now. It keeps me honest, and it's the first thing I open in the morning.\nDani: Lovely. I'll pass all of this on to the product team. Thanks, everyone.",
     "speakers": [
       {
         "label": "Speaker 0",
@@ -32,23 +32,23 @@ export const SAMPLE_TRANSCRIPTS: Record<string, Transcript> = {
       {
         "label": "Speaker 1",
         "name": "Priya Nair",
-        "role": "member"
+        "role": "runner"
       },
       {
         "label": "Speaker 2",
         "name": "Tom Becker",
-        "role": "member"
+        "role": "runner"
       },
       {
         "label": "Speaker 3",
         "name": "Elena Costa",
-        "role": "member"
+        "role": "runner"
       }
     ],
-    "durationSec": 70.8
+    "durationSec": 69.6
   },
-  "a59d5e0767eb2fa3d307717666b624af15280032e2460f60a3f5bc1af43b9015": {
-    "text": "Participants: Jess (staff), Noah Kim (member)\n\nJess: Celeste support, this is Jess speaking.\nNoah Kim: Hi, it's Noah Kim. I'm stuck. Every time I open a friend's chart from a compatibility reading, the app signs me out, and then it says my sign-in link has expired.\nJess: Oh no. Have you tried closing the app and opening it again?\nNoah Kim: Yes, and I reinstalled it. It happens every time. And Restore purchase still does nothing, so my monthly forecast is locked. It's completely blocking me.\nJess: I'm sorry, Noah. I'll send you a new sign-in link and flag this with the app team today.",
+  "4f92d311715c12265472120bd68e3a09ce82283e70fcc2da48a1bb67bfcaf2f5": {
+    "text": "Participants: Jess (staff), Noah Kim (runner)\n\nJess: Pacely support, this is Jess speaking.\nNoah Kim: Hi, it's Noah Kim. I'm stuck. Every time I open a friend's profile from a challenge, the app signs me out, and then it says my sign-in link has expired.\nJess: Oh no. Have you tried closing the app and opening it again?\nNoah Kim: Yes, and I reinstalled it. It happens every time. And Restore purchase still does nothing, so my marathon plan is locked. It's completely blocking me.\nJess: I'm sorry, Noah. I'll send you a new sign-in link and flag this with the app team today.",
     "speakers": [
       {
         "label": "Speaker 0",
@@ -58,9 +58,9 @@ export const SAMPLE_TRANSCRIPTS: Record<string, Transcript> = {
       {
         "label": "Speaker 1",
         "name": "Noah Kim",
-        "role": "member"
+        "role": "runner"
       }
     ],
-    "durationSec": 34.9
+    "durationSec": 34
   }
 };

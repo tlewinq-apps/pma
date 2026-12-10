@@ -114,7 +114,7 @@ describe("readerFor", () => {
     expect(gh.getContent).not.toHaveBeenCalled();
   });
 
-  it("gives a customer app with no repository no canvas at all (not the Celeste one)", async () => {
+  it("gives a customer app with no repository no canvas at all (not the Pacely one)", async () => {
     const { reader, fromRepo } = readerFor({ kind: "customer", repo_full_name: null, design_path: "design", watched_branch: "main" });
     expect(fromRepo).toBe(false);
     expect(await reader.read("design/manifest.json")).toBeNull();

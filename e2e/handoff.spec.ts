@@ -81,7 +81,7 @@ test("someone outside the company gets a 404 from the task route", async ({ requ
 
 test("the demo's issue page keeps its proposals as they were, with no Copy task button", async ({ page }) => {
   const { DEMO_ISSUE_ID } = JSON.parse(readFileSync("e2e/.fixtures.json", "utf8")) as { DEMO_ISSUE_ID: string };
-  await page.goto(`/demo/celeste/issues/${DEMO_ISSUE_ID}`);
+  await page.goto(`/demo/pacely/issues/${DEMO_ISSUE_ID}`);
   await expect(page.getByRole("heading", { name: /proposal/i }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy task for Claude Code" })).toHaveCount(0);
 });

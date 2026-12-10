@@ -1,7 +1,7 @@
 // "Connect to Marver" for a customer app: an existing Marver canvas, in the app's repository or another one the
 // company can read (a public repo, a private one its GitHub installation was given, or a dev checkout under .local-repos). PMA checks the canvas's manifest parses and
 // has live frames before it is saved, then syncs its screens and flow boards. Creating a canvas from the app's own
-// components needs the sandbox runner and comes later. The demo keeps its built-in Celeste canvas.
+// components needs the sandbox runner and comes later. The demo keeps its built-in Pacely canvas.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serviceDb } from "@/lib/db/server";
 import { connectRepoProblem, openRepo, REPO_MESSAGES, unreadableReason, type RepoSnapshot } from "@/lib/repo/snapshot";

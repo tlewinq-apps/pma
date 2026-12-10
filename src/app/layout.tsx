@@ -22,8 +22,15 @@ const mono = Fragment_Mono({
 });
 
 export const metadata: Metadata = {
+  // Absolute links for the preview image (LinkedIn, Slack and others read og:image as a full URL).
+  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
   title: "PMA",
   description: "PMA, the Product Manager Assistant: feedback in, shipped fixes out.",
+  openGraph: {
+    title: "PMA, the Product Manager Assistant",
+    description: "Feedback in, shipped fixes out. Open source; look around the live demo with no sign-in.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

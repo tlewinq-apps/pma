@@ -1,4 +1,4 @@
-// Where a design canvas's files come from: the connected GitHub repo, or the built-in Celeste fixture.
+// Where a design canvas's files come from: the connected GitHub repo, or the built-in Pacely fixture.
 import { octokit, splitRepo } from "@/lib/github/client";
 import { decodeFileResponse, isNotFound } from "@/lib/github/file";
 import { FIXTURE_DESIGN } from "./fixture.generated";
@@ -62,7 +62,7 @@ export function githubReader(repo: string, ref: string): DesignReader {
   };
 }
 
-/** The bundled Celeste canvas (demo/celeste-design, packed by `npm run design:pack`). */
+/** The bundled Pacely canvas (demo/pacely-design, packed by `npm run design:pack`). */
 export function fixtureReader(): DesignReader {
   return {
     label: "the built-in sample design",

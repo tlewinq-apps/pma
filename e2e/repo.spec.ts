@@ -60,7 +60,7 @@ test("the demo app's owner can't repoint or disconnect its repository (409), and
     expect(await res.json()).toEqual({ error: "The demo app's repository is managed by PMA." });
   }
   expect(await read()).toEqual(before);
-  await page.goto("/demo/celeste/settings");
+  await page.goto("/demo/pacely/settings");
   await expect(page.getByRole("heading", { name: "GitHub & Marver" })).toBeVisible();
   await expect(repoCard(page)).toHaveCount(0);
 });

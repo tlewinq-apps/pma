@@ -260,7 +260,7 @@ test("someone outside the company gets 404s, and the demo app has no pull reques
   expect((await request.get(`/api/issues/${OTHER_ORG_ISSUE_ID}/handoff?format=zip`)).status()).toBe(404);
   expect((await request.put(`/api/apps/${OTHER_ORG_APP_ID}/build`, { data: { mode: "claude_code" } })).status()).toBe(404);
   expect((await request.post(`/api/issues/${DEMO_ISSUE_ID}/pull-requests`, { data: { url: "https://github.com/a/b/pull/1" } })).status()).toBe(409);
-  await page.goto(`/demo/celeste/issues/${DEMO_ISSUE_ID}`);
+  await page.goto(`/demo/pacely/issues/${DEMO_ISSUE_ID}`);
   await expect(page.getByRole("heading", { name: /proposal/i }).first()).toBeVisible();
   await expect(page.getByText("How should this be built?")).toHaveCount(0);
   await expect(page.getByRole("list", { name: "On the way to shipped" })).toHaveCount(0);

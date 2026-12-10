@@ -39,7 +39,7 @@ const quietClass = "text-sm text-muted-foreground underline-offset-2 outline-non
  * The welcome tour: a card that walks one real issue from the Desk to shipped, outlining the real button for each
  * step and moving on when it's pressed. Started from Start here (TourStart); the steps live in lib/tour/steps.ts.
  */
-export function Tour({ hasInvite, email, audience }: { hasInvite: boolean; email: string | null; audience?: { one: string; many: string } }) {
+export function Tour({ hasInvite, email, audience, demo = false }: { hasInvite: boolean; email: string | null; audience?: { one: string; many: string }; demo?: boolean }) {
   const { base, api } = useApp();
   const slackUrl = api("/tour/slack");
   const path = inAppPath(usePathname(), base);
@@ -75,7 +75,7 @@ export function Tour({ hasInvite, email, audience }: { hasInvite: boolean; email
     return () => { stopped = true; clearInterval(timer); window.removeEventListener("focus", check); };
   }, [pollSlack, slackUrl]);
 
-  const card = tourCard({ state, base, path, stage, slackJoined, hasInvite, email, audience, approximate });
+  const card = tourCard({ state, base, path, stage, slackJoined, hasInvite, email, audience, approximate, demo });
   const targetKey = card?.targets.join("\n") ?? "";
   const targets = useMemo(() => (targetKey ? targetKey.split("\n") : []), [targetKey]);
 
