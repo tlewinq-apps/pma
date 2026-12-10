@@ -209,6 +209,12 @@ async function setUpGitHub(call: ReturnType<typeof api>, ref: string, on: boolea
   let secret = process.env.PMA_GITHUB_CLIENT_SECRET?.trim() ?? "";
   if (!id || !secret) {
     if (!process.stdin.isTTY || YES) {
+      // Asked for by name with nothing to set it up from: say what's missing rather than pointing back at this command.
+      if (flag("github")) {
+        say(`  ${on ? "GitHub sign-in stays as it is" : "GitHub sign-in is still off"}: without prompts, --github reads PMA_GITHUB_CLIENT_ID and PMA_GITHUB_CLIENT_SECRET, and ${!id && !secret ? "neither is" : !id ? "PMA_GITHUB_CLIENT_ID isn't" : "PMA_GITHUB_CLIENT_SECRET isn't"} set.`);
+        say(`  Make the OAuth App with this form, filled in for this copy: ${githubOAuthAppUrl(ref, APP_URL)}`);
+        return on;
+      }
       say(on ? "  GitHub sign-in is already on." : "  Skipped. Email and password sign-in works without it; run npm run setup -- --github later.");
       return on;
     }

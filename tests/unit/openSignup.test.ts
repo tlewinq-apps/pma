@@ -43,7 +43,7 @@ describe("requeueKeylessFeedback", () => {
         return q;
       },
     } as never;
-    expect(await requeueKeylessFeedback("org-1", db)).toBe(1);
+    expect(await requeueKeylessFeedback("org-1", db)).toEqual(["s1"]);
     const sources = calls.filter((c) => c.table === "sources");
     expect(sources.find((c) => c.op === "update")?.args[0]).toEqual({ status: "queued", attempts: 0, error: null, locked_at: null });
     expect(sources.find((c) => c.op === "in")?.args).toEqual(["project_id", ["a1", "a2"]]);

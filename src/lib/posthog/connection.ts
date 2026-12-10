@@ -48,7 +48,7 @@ export async function verifyPosthogProject(api: PostHogApi, projectId: number): 
 export type SaveResult = { ok: true; connected: true; project: string } | { ok: true; connected: false; projects: PostHogProject[] } | { ok: false; error: string };
 
 const errorText = (e: unknown) =>
-  e instanceof PostHogError && e.denied ? "PostHog didn't accept that. Check the key has project and query read access, or sign in with PostHog again."
+  e instanceof PostHogError && e.denied ? "PostHog didn't accept that. Check the key was copied in full and has project and query read access."
     : e instanceof PostHogError ? `PostHog answered ${e.status}. Try again in a moment.` : "Couldn't reach PostHog. Try again in a moment.";
 
 /**

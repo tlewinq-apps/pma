@@ -74,17 +74,18 @@ export async function resolveAppClaude(projectId: string, db: SupabaseClient = s
 
 /**
  * Feedback that failed only because its company had no key (NO_COMPANY_KEY, see llm/client.ts) goes back in the queue
- * once a key is saved, with its retries reset, so a self-serve company's first feedback isn't lost. How many went back.
+ * once a key is saved, with its retries reset, so a self-serve company's first feedback isn't lost. The ids that went
+ * back, so the caller can run them at once (a copy on localhost has no cron sweep to pick them up).
  */
-export async function requeueKeylessFeedback(orgId: string, db: SupabaseClient = serviceDb()): Promise<number> {
+export async function requeueKeylessFeedback(orgId: string, db: SupabaseClient = serviceDb()): Promise<string[]> {
   const { data: apps, error } = await db.from("projects").select("id").eq("org_id", orgId);
   if (error) throw new Error(`app lookup failed: ${error.message}`);
   const ids = (apps ?? []).map((a) => a.id as string);
-  if (!ids.length) return 0;
+  if (!ids.length) return [];
   const { data, error: e } = await db.from("sources").update({ status: "queued", attempts: 0, error: null, locked_at: null })
     .in("project_id", ids).eq("status", "failed").eq("error", NO_COMPANY_KEY).select("id");
   if (e) throw new Error(`requeue failed: ${e.message}`);
-  return data?.length ?? 0;
+  return (data ?? []).map((s) => s.id as string);
 }
 
 /** A found key is cached for a minute; "no key" never is, so a key just added is used at once everywhere. */
