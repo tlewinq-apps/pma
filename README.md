@@ -2,13 +2,27 @@
 
 **PMA, the Product Manager Assistant: feedback in, shipped fixes out.**
 
-PMA reads what your users tell you (calls, Slack threads, files, recordings, an in-app widget) and turns it into issues a team can ship. Claude splits the feedback into pieces, groups them into issues (bug, new feature, add-on, streamline) and scores how urgent each one is. From an issue, a PM runs its first step (diagnose a bug, scope a feature), picks a proposal and gets a mock-up drawn over the product's real screens. After approving it, the PM presses **Build it**: Claude writes the change and PMA opens the pull request in your GitHub repository. The issue ships when that pull request merges.
+**[Try the live demo](https://pma-assistant.vercel.app/explore)** (no sign-up) · **[Use it hosted](https://pma-assistant.vercel.app)** · **[Run it yourself](#run-it-yourself)**
+
+PMA reads what your users tell you (calls, Slack threads, Sentry reports, recordings, an in-app widget) and turns it into issues your team can ship:
+
+1. **Collect.** Claude splits feedback into single pieces, files each under an issue (a bug, a new feature, an add-on, something to streamline) and ranks the issues by how badly they hurt and how many people they reach.
+2. **Diagnose.** For a bug, Claude reads your repository, names the cause and cites the lines. Then it writes two or three ways to fix it.
+3. **Ship.** Pick one and PMA draws the fix over your real screens. Approve it, press **Build it**, and PMA opens the pull request. The issue ships when it merges.
 
 Every company brings its own Claude API key. PMA never spends anyone else's.
 
 ![Collect: feedback from Slack, calls, Sentry and an in-app widget, sorted into issues and ranked by urgency](docs/images/pma-1-collect.jpg)
 ![Diagnose: Claude reads the repository, names the cause and cites the lines, and Sentry shows how many people hit it](docs/images/pma-2-diagnose.jpg)
 ![Ship: approve the mock-up, Build it opens the pull request, and the issue ships when it merges](docs/images/pma-3-ship.jpg)
+
+## Three ways to use it
+
+| | What you get | What you need |
+| --- | --- | --- |
+| **[The demo](https://pma-assistant.vercel.app/explore)** | Pacely, a running app whose feedback is already sorted, diagnosed and mocked up. Click anything; nothing is saved. | Nothing |
+| **[Hosted](https://pma-assistant.vercel.app)** | Your own company on this site. Setup takes about five minutes: your Claude key, your GitHub repository, then the tools you use. | A GitHub account and a Claude API key |
+| **[On your machine](#run-it-yourself)** | Your own copy, on your own free Supabase project, with the Pacely demo loaded. | Node 22 and a free Supabase account |
 
 ## Run it yourself
 
@@ -22,57 +36,11 @@ npm run setup
 npm run dev
 ```
 
-`npm run setup` asks for a Supabase access token (make one at [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens); setup uses it for that run only and doesn't save it). It then lets you pick one of your projects or makes a new free one, and does the rest:
+`npm run setup` asks for a Supabase access token, then picks one of your projects or makes a new free one. It writes `.env.local`, builds the database, makes your login and loads the Pacely demo. It also offers the optional connections (GitHub sign-in, the GitHub App, Slack); skip any of them and add them later. Running it again is safe.
 
-- writes `.env.local` with the project's address and keys,
-- builds the database from `supabase/migrations`,
-- turns on the sign-in settings PMA needs,
-- makes your login, an email and a password you choose,
-- loads Pacely, a sample app whose feedback is already sorted into issues,
-- offers the optional connections: the GitHub App and Slack (below). Skip either and add it later.
+Then open http://localhost:3000 and sign in.
 
-Then open http://localhost:3000 and sign in. Running setup again is safe: applied migrations are skipped, and it asks before reloading the demo.
-
-**Claude.** The demo browses without a Claude key. Setup offers to save one for the demo app (`ANTHROPIC_API_KEY` in `.env.local`), so it can draw mock-ups; your own company's key goes in PMA itself, under **Start here**.
-
-**What setup makes, and where.** Everything lands in *your* accounts: a free Supabase project (the database, sign-in and storage) and a `.env.local` file in your checkout. It doesn't create anything on GitHub except what you choose below.
-
-**GitHub sign-in** is optional; your email and password work without it. Setup offers it (or run `npm run setup -- --github` later): it opens GitHub's "new OAuth App" form already filled in with your Supabase callback URL (`https://<ref>.supabase.co/auth/v1/callback`). You click Register, generate a client secret and paste the Client ID and secret into the terminal. Setup turns GitHub on in your Supabase project, which keeps the secret, and the sign-in page shows the GitHub button from then on. Until then the button stays hidden. GitHub has no API for making OAuth Apps, so this one click is yours.
-
-**Connecting a repository.** A public GitHub repository connects with no token, under **Settings > Repository**: diagnostics read its code. Private repositories and **Build it** (which opens pull requests) need PMA's GitHub App. Setup offers to register one on your account (or run `npm run github:app -- dev` later): a page opens GitHub's form already filled in, you click **Create GitHub App**, and its keys are written to `.env.local`. Restart `npm run dev`, then pick the repository in **Settings**.
-
-**Connectors on your own machine.** Everything that PMA calls out to works on `localhost`. Anything that has to call PMA back needs a public `https` address, from a deployment or a tunnel:
-
-| Connector | On localhost |
-| --- | --- |
-| Claude, repository, Marver | Works: paste the key or name the repository in **Settings** |
-| Sentry, Granola, PostHog | Works: paste a token or key (PostHog's personal API key; *Sign in with PostHog* needs a public address). New data arrives on its own while the dev server runs (below); **Refresh now** (Granola: **Check for new notes**) fetches it at once |
-| In-app widget, REST API, MCP server | Works |
-| Slack | Needs a public address: run `npm run dev:public` (below) |
-| Pull request merged → issue shipped | Needs a public address for GitHub's webhook |
-
-**Scheduled jobs on your own machine.** A server calls PMA's scheduled jobs from outside. On your machine the dev server (`npm run dev` or `npm run dev:public`) calls them itself while it runs: every 5 minutes it retries feedback that failed, picks up Build it runs and refreshes Sentry; once a day it ages priorities, catches up Granola, PostHog and Sentry, and posts the Slack digest where Slack is set up. The terminal shows a `[jobs]` line when they did something. They use `CRON_SECRET` from `.env.local`, which setup makes; set `PMA_LOCAL_JOBS=0` to turn them off.
-
-**Slack on your own machine.** Slack sends messages and button presses to PMA, so it has to reach your copy. Start PMA with `npm run dev:public` instead of `npm run dev`:
-
-```bash
-npm run dev:public
-```
-
-It opens a free [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) quick tunnel (no account; `brew install cloudflared` on a Mac) and runs PMA at its `https://….trycloudflare.com` address. The first time, it opens Slack's **Create New App** page already filled in for that address: pick your workspace, click **Create**, and paste the app's Client ID, Client Secret and Signing Secret into the terminal. Then open PMA at the tunnel's address (not localhost), sign in, and press **Add to Slack** in your company's **Settings**.
-
-- **A quick tunnel's address changes every run.** When it does, `dev:public` copies the updated manifest for you to paste into the app's **App Manifest** page on api.slack.com. To set Slack up once, use an address that stays the same, such as a free [ngrok static domain](https://ngrok.com/docs/universal-gateway/free-domains/) pointed at port 3000: `npm run dev:public -- --url https://your-name.ngrok-free.app`.
-- **Sign-in on the tunnel.** Email and password work on any address. For GitHub sign-in there, answer yes to Slack in `npm run setup` (or run `npm run setup -- --slack`, or `-- --public-url <your address>` for your own address), so Supabase lets GitHub send you back to it.
-- **The GitHub App** keeps working from `localhost`; connect repositories there.
-
-To put a copy online for your team (Vercel, the GitHub App, Slack), see [docs/self-hosting.md](docs/self-hosting.md).
-
-### Things to try
-
-- **Desk**: issues in rails by type, with the urgent ones first. Open one for its workspace.
-- **An issue**: run its first step, pick or write a proposal, press **Mock it up** (needs a Claude key), then approve it. **Create full flow** plans the whole journey.
-- **Add feedback**: paste a transcript, drop files, or transcribe one of the bundled sample recordings. New issues appear on the Desk a minute or two later.
-- **Set up your own company**: on `/no-company`, then **Start here** walks through adding your Claude key and connecting your GitHub repository, Slack, Sentry, PostHog, Granola and Marver.
+**More:** [what setup does, connectors, background jobs and Slack on your machine](docs/local-setup.md) · [putting a copy online for your team](docs/self-hosting.md)
 
 ## Use PMA from Claude
 
