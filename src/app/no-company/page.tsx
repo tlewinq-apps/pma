@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { lastAppHref, requireUser } from "@/lib/db/app";
+import { lastAppHref, myApps, requireUser } from "@/lib/db/app";
+import { onlyDemo } from "@/lib/demo/publicDemo";
 import { liveClaimFor } from "@/lib/db/invites";
 import { BrandMark } from "@/components/app/BrandMark";
 import { SignOutButton } from "@/components/app/SignOutButton";
@@ -17,7 +18,11 @@ import { createCompanyOpen } from "./actions";
  */
 export default async function NoCompany() {
   const { email } = await requireUser();
-  const home = await lastAppHref();
+  // Someone with a company of their own goes to it. Someone whose only company is the demo (your login on a copy
+  // you set up yourself) sets up their own here, and keeps the demo.
+  const apps = await myApps();
+  const beside = onlyDemo(apps);
+  const home = beside ? null : await lastAppHref();
   if (home) redirect(home);
   const claim = await liveClaimFor(email);
   return (
@@ -39,7 +44,9 @@ export default async function NoCompany() {
         ) : (
           <>
             <CompanySetup action={createCompanyOpen} />
-            <p className="mt-16 text-sm text-muted-foreground">Joining a teammate&apos;s company instead? Open the invite link they sent you.</p>
+            <p className="mt-16 text-sm text-muted-foreground">{beside
+              ? <>The Pacely demo stays where it is: <Link href="/demo/pacely" className="underline underline-offset-4 hover:text-foreground">open the demo</Link>. Switch between them from the sidebar.</>
+              : "Joining a teammate's company instead? Open the invite link they sent you."}</p>
           </>
         )}
       </div>

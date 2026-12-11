@@ -1,6 +1,10 @@
 # PMA
 
+[![CI](https://github.com/tlewinq-apps/pma/actions/workflows/ci.yml/badge.svg)](https://github.com/tlewinq-apps/pma/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **PMA, the Product Manager Assistant: feedback in, shipped fixes out.**
+
+PMA is an open-source AI product manager. You give it what your users say, and it tells you what to fix first, shows you why it's broken, and opens the pull request that fixes it.
 
 **[Try the live demo](https://pma-assistant.vercel.app/explore)** (no sign-up) · **[Use it hosted](https://pma-assistant.vercel.app)** · **[Run it yourself](#run-it-yourself)**
 
@@ -36,11 +40,13 @@ npm run setup
 npm run dev
 ```
 
-`npm run setup` asks for a Supabase access token, then picks one of your projects or makes a new free one. It writes `.env.local`, builds the database, makes your login and loads the Pacely demo. It also offers the optional connections (GitHub sign-in, the GitHub App, Slack); skip any of them and add them later. Running it again is safe.
+**New to this? Follow the [step-by-step guide](docs/getting-started.md)**: every question setup asks, and what to answer, in about 15 minutes.
 
-Then open http://localhost:3000 and sign in.
+`npm run setup` signs you in to Supabase in your browser (or asks for an access token where it can't), then picks one of your projects or makes a new free one. It writes `.env.local`, builds the database, makes your login and loads the Pacely demo. It also offers the optional connections (GitHub sign-in, the GitHub App, Slack); skip any of them and add them later. Running it again is safe.
 
-**More:** [what setup does, connectors, background jobs and Slack on your machine](docs/local-setup.md) · [putting a copy online for your team](docs/self-hosting.md)
+Then open http://localhost:3000 and sign in. You start in the Pacely demo; the app name at the top of the sidebar has **Set up your own company**, which walks you through your repository, your Claude key and your tools.
+
+**More:** [the step-by-step guide](docs/getting-started.md) · [what setup does, connectors, background jobs and Slack on your machine](docs/local-setup.md) · [putting a copy online for your team](docs/self-hosting.md)
 
 ## Use PMA from Claude
 

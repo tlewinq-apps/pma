@@ -8,6 +8,15 @@ import { DEMO_HOME } from "@/lib/auth";
 /** The demo company's slug (scripts/lib/demo-app.ts makes it). */
 export const DEMO_ORG_SLUG = "demo";
 
+/**
+ * Whether someone's apps are all in the demo company, with a role that isn't a visitor's: the login npm run setup
+ * makes owns the demo, and may still set up a company of its own. A public demo visitor is a viewer and an anonymous
+ * account, and never counts.
+ */
+export function onlyDemo(apps: { org: { slug: string }; role: string }[]): boolean {
+  return apps.length > 0 && apps.every((a) => a.org.slug === DEMO_ORG_SLUG && a.role !== "viewer");
+}
+
 /** A demo page to open after /explore: `next` when it is one of the demo's own pages, else the demo's Desk. */
 export function demoTarget(next: string | null | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || /[\x00-\x1f\x7f\\]/.test(next)) return DEMO_HOME;
