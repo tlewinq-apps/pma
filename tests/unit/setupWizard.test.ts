@@ -38,14 +38,16 @@ const screen = (key: Parameters<typeof stepContent>[0], c: StepContext) =>
   text(renderToStaticMarkup(createElement(StepFrame, { steps: c.steps, current: key, path: c.path, ...stepContent(key, c) })));
 
 describe("setupSteps", () => {
-  it("walks the basics, Your tools, then feedback, the team and the tour: eight screens before any tool is picked", () => {
-    expect(setupSteps(fresh).map((s) => s.key)).toEqual(["intro", "github", "claude", "product", "tools", "feedback", "team", "done"]);
+  it("walks the basics, Your tools, Sentry (required), then feedback, the team and the tour: nine screens before any tool is picked", () => {
+    expect(setupSteps(fresh).map((s) => s.key)).toEqual(["intro", "github", "claude", "product", "tools", "sentry", "feedback", "team", "done"]);
     expect(setupSteps(fresh).filter((s) => s.optional).map((s) => s.key)).toEqual(["tools", "team"]);
+    expect(setupSteps(fresh, { picked: [] }).find((s) => s.key === "sentry")).toMatchObject({ optional: false, done: false });
+    expect(setupSteps(fresh, { tools: { sentry: true } }).find((s) => s.key === "sentry")?.done).toBe(true);
   });
 
   it("gives each picked tool a screen after Your tools, in a fixed order", () => {
-    expect(setupSteps(fresh, { picked: ["marver", "slack"] }).map((s) => s.key)).toEqual(["intro", "github", "claude", "product", "tools", "slack", "marver", "feedback", "team", "done"]);
-    expect(setupSteps(fresh, { picked: PICKABLE_TOOLS }).filter((s) => s.optional).map((s) => s.key)).toEqual(["tools", "slack", "sentry", "posthog", "granola", "marver", "team"]);
+    expect(setupSteps(fresh, { picked: ["marver", "slack"] }).map((s) => s.key)).toEqual(["intro", "github", "claude", "product", "tools", "slack", "sentry", "marver", "feedback", "team", "done"]);
+    expect(setupSteps(fresh, { picked: PICKABLE_TOOLS }).filter((s) => s.optional).map((s) => s.key)).toEqual(["tools", "slack", "posthog", "granola", "marver", "team"]);
   });
 
   it("keeps a connected tool's screen whatever was picked", () => {
@@ -83,9 +85,10 @@ describe("startStep", () => {
     expect(startStep(setupSteps({ ...fresh, claude: true }))).toBe("github");
     expect(startStep(setupSteps({ ...fresh, repo: true }))).toBe("claude");
     expect(startStep(setupSteps({ ...fresh, claude: true, repo: true }))).toBe("product");
-    // Optional tools are never where it opens: with the basics in, the next required thing is the first feedback.
-    expect(startStep(setupSteps({ ...fresh, claude: true, repo: true, profile: true }))).toBe("feedback");
-    expect(startStep(setupSteps({ ...fresh, claude: true, repo: true, profile: true, feedback: true }))).toBe("done");
+    // Optional tools are never where it opens; Sentry is required, so with the basics in it comes next, then feedback.
+    expect(startStep(setupSteps({ ...fresh, claude: true, repo: true, profile: true }))).toBe("sentry");
+    expect(startStep(setupSteps({ ...fresh, claude: true, repo: true, profile: true }, { tools: { sentry: true } }))).toBe("feedback");
+    expect(startStep(setupSteps({ ...fresh, claude: true, repo: true, profile: true, feedback: true }, { tools: { sentry: true } }))).toBe("done");
   });
 
   it("opens the tour's step for a first sign-in once there are issues, and the welcome for the demo", () => {
@@ -96,7 +99,8 @@ describe("startStep", () => {
 
   it("takes a step from the URL only when it's one of this app's", () => {
     expect(stepFrom("sentry", setupSteps(fresh, { picked: ["sentry"] }))).toBe("sentry");
-    expect(stepFrom("sentry", setupSteps(fresh))).toBeNull();
+    expect(stepFrom("sentry", setupSteps(fresh))).toBe("sentry"); // required, so always one of the app's
+    expect(stepFrom("posthog", setupSteps(fresh))).toBeNull();
     expect(stepFrom("sentry", setupSteps(fresh, { demo: true }))).toBeNull();
     expect(stepFrom("../settings", setupSteps(fresh))).toBeNull();
   });
@@ -112,8 +116,10 @@ describe("startStep", () => {
 describe("the screens", () => {
   it("says where each step sits, and offers to skip what's optional or leave a basic for later", () => {
     const c = ctx(fresh);
-    expect(screen("sentry", c)).toContain("Step 7 of 13 · Connect your tools · Optional");
-    expect(screen("sentry", c)).toContain("Skip for now");
+    expect(screen("sentry", c)).toContain("Step 7 of 13 · Connect your tools Connect Sentry");
+    expect(screen("posthog", c)).toContain("Step 8 of 13 · Connect your tools · Optional");
+    expect(screen("posthog", c)).toContain("Skip for now");
+    expect(screen("sentry", c)).toContain("Do this later");
     expect(screen("claude", c)).toContain("Do this later");
     expect(screen("intro", c)).toContain("Start setup");
   });
@@ -139,13 +145,14 @@ describe("the screens", () => {
     expect(t).toContain("Almost there");
     expect(t).toMatch(/Claude Done/);
     expect(t).toMatch(/Repository To do/);
-    expect(t).toMatch(/Sentry Optional/);
+    expect(t).toMatch(/Sentry To do/);
+    expect(t).toMatch(/PostHog Optional/);
     expect(t).toContain("Go to the Desk");
   });
 
   it("shows the whole window: where you are, Finish later and the step you're on", () => {
     const html = renderToStaticMarkup(createElement(SetupStage, { steps: setupSteps(fresh), current: "github", path: "/acme/app/welcome", appName: "Closet", exitHref: "/acme/app" }, null));
-    expect(text(html)).toMatch(/02 \/ 08/);
+    expect(text(html)).toMatch(/02 \/ 09/);
     expect(text(html)).toContain("Finish later");
     const current = (html.match(/<a [^>]*aria-current="step"[^>]*>/g) ?? []);
     expect(current).toHaveLength(1);
@@ -156,7 +163,9 @@ describe("the screens", () => {
     const t = screen("tools", ctx(fresh));
     expect(t).toContain("What else does your team use?");
     for (const name of ["Slack", "Sentry", "PostHog", "Granola", "Marver"]) expect(t).toContain(name);
-    expect(t).toContain("None of these for now");
+    // Sentry is required, so it's always picked and Continue always has somewhere to go.
+    expect(t).toContain("Sentry Required");
+    expect(t).toContain("Set up Sentry");
     expect((t.match(/Back/g) ?? []).length).toBe(1);
   });
 });

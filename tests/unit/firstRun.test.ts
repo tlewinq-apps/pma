@@ -17,16 +17,18 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, 
 
 describe("setupSummary", () => {
   it("counts the steps that ask for something, not the welcome or the last page", () => {
-    expect(setupSummary(setupSteps(fresh))).toEqual({ done: 0, total: 6, complete: false, next: "intro" });
+    expect(setupSummary(setupSteps(fresh))).toEqual({ done: 0, total: 7, complete: false, next: "intro" });
   });
 
   it("is complete once every required step is done, whatever optional ones are left", () => {
-    const s = setupSummary(setupSteps({ ...fresh, repo: true, claude: true, profile: true, feedback: true }));
-    expect(s).toMatchObject({ done: 4, total: 6, complete: true, next: "done" });
+    const s = setupSummary(setupSteps({ ...fresh, repo: true, claude: true, profile: true, feedback: true }, { tools: { sentry: true } }));
+    expect(s).toMatchObject({ done: 6, total: 7, complete: true, next: "done" });
+    // Sentry is required: without it setup isn't complete, and Start here opens on it.
+    expect(setupSummary(setupSteps({ ...fresh, repo: true, claude: true, profile: true, feedback: true }))).toMatchObject({ complete: false, next: "sentry" });
   });
 
   it("counts a picked tool's screen", () => {
-    expect(setupSummary(setupSteps(fresh, { picked: ["slack"] })).total).toBe(7);
+    expect(setupSummary(setupSteps(fresh, { picked: ["slack"] })).total).toBe(8);
   });
 });
 

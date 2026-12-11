@@ -65,7 +65,8 @@ You land on **Pacely's Desk**: feedback from a running app's users, already sort
    - **Repository:** with the GitHub App from step 2, pick your app's repository from the list. Without it, use **connect a public repository by name** on that screen. A private repository needs the GitHub App (run `npm run github:app -- dev` now, then restart `npm run dev`).
    - **Claude key:** paste your key from [console.anthropic.com](https://console.anthropic.com). PMA checks it, then uses it for everything your company does.
    - **Product:** PMA drafts a short description of your app from its code. Check it and save.
-   - **Your tools:** pick what your team uses (Slack, Sentry, PostHog, Granola, Marver). Each one you pick gets its own screen next; skip any of them.
+   - **Your tools:** pick what else your team uses (Slack, PostHog, Granola, Marver). Each one you pick gets its own screen next; skip any of them.
+   - **Sentry (required):** connect your Sentry project with a personal token (in Sentry: **User settings > Personal Tokens**, with the org:read, project:read and event:read scopes). PMA links crashes to issues and counts how many people each one hit. Setup isn't finished until it's connected; a free Sentry account is enough.
    - **Feedback:** add your first piece of feedback.
    - **Team:** invite teammates, if you like.
 
@@ -77,11 +78,12 @@ On your Desk, press **Try a sample** to add a made-up support call, or **Paste a
 
 From an issue: run its first step (for a bug, Claude finds the cause in your code), pick a proposal, press **Mock it up**, approve it, and press **Build it** to have PMA open the pull request.
 
-## 6. Optional: connect your tools
+## 6. Connect your tools
 
 | Tool | How |
 | --- | --- |
-| **Sentry, PostHog, Granola, Marver** | Paste a token or key on their screen in Start here (or **Settings**). They work on your own computer. |
+| **Sentry** (required) | Paste an auth token on its screen in Start here (or **Settings**). Works on your own computer. |
+| **PostHog, Granola, Marver** | Optional. Paste a token or key on their screen in Start here (or **Settings**). They work on your own computer. |
 | **The in-app widget and the API** | **Settings** shows a one-line script and an API key. |
 | **Claude and Claude Code (MCP)** | **Settings > Use PMA from Claude** gives a command to copy. |
 | **Slack** | Slack has to reach your computer, so it needs a public address. Install [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) (`brew install cloudflared` on a Mac), then start PMA with `npm run dev:public` instead of `npm run dev` and follow what it prints. Details in [local-setup.md](local-setup.md#slack-on-your-own-machine). |
