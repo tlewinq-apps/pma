@@ -8,6 +8,10 @@ import { BrandMark } from "./BrandMark";
 import { inAppPath } from "@/lib/links";
 import { useApp } from "./AppContext";
 import { useSignOut } from "./SignOutButton";
+import { ProgressRing } from "@/components/onboarding/ProgressRing";
+
+/** How far the app's setup is: null for the demo. `ring` is for those who can do the steps (owners and admins). */
+export type SidebarSetup = { done: number; total: number; complete: boolean; ring: boolean } | null;
 // In-app paths; each link is href(path), inside the open app.
 const NAV = [
   { path: "/", label: "Desk", icon: LayoutGrid }, { path: "/work", label: "Work", icon: FolderKanban }, { path: "/flows", label: "Flows", icon: Workflow },
@@ -25,11 +29,14 @@ function Pill() {
   );
 }
 
-export function Sidebar({ email, slackInvite }: { email: string; slackInvite: string | null }) {
+export function Sidebar({ email, slackInvite, setup = null }: { email: string; slackInvite: string | null; setup?: SidebarSetup }) {
   const { base, href, role } = useApp();
   const path = inAppPath(usePathname(), base);
   const welcome = path.startsWith("/welcome");
   const { signOut, busy, err } = useSignOut();
+  // Start here stays while setup is open (or for the demo's walk), and while you're on it; afterwards Settings links it.
+  const showStart = !setup || !setup.complete || welcome;
+  const ring = setup?.ring && !setup.complete;
   return (
     <aside className="flex h-dvh w-14 shrink-0 flex-col px-2 py-3 md:w-60 md:px-3 md:py-4">
       <div className="mb-7 flex items-center gap-3 px-1.5 md:px-2">
@@ -46,10 +53,14 @@ export function Sidebar({ email, slackInvite }: { email: string; slackInvite: st
         );
       })}</nav>
       <div className="mt-auto space-y-0.5">
-        <Link href={href("/welcome")} title="Start here" transitionTypes={["nav-section"]} aria-current={welcome ? "page" : undefined} className={item(welcome)}>
-          {welcome && <Pill />}
-          <Compass className={icon(welcome)} /><span className="sr-only md:not-sr-only">Start here</span>
-        </Link>
+        {showStart && (
+          <Link href={href("/welcome")} title={ring ? `Start here: ${setup!.done} of ${setup!.total} done` : "Start here"} transitionTypes={["nav-section"]} aria-current={welcome ? "page" : undefined} className={item(welcome)}>
+            {welcome && <Pill />}
+            {ring ? <ProgressRing done={setup!.done} total={setup!.total} className="size-4" /> : <Compass className={icon(welcome)} />}
+            <span className="sr-only md:not-sr-only">Start here</span>
+            {ring && <span className="ml-auto hidden font-mono text-[11px] tabular-nums text-muted-foreground md:inline">{setup!.done}/{setup!.total}</span>}
+          </Link>
+        )}
         {slackInvite && <a href={slackInvite} target="_blank" rel="noreferrer" title="Join Slack" data-tour="join-slack-nav" className={item(false)}><Hash className={icon(false)} /><span className="sr-only md:not-sr-only">Join Slack</span></a>}
         {email && (
           <div title={email} className="mt-3 flex items-center gap-2.5 border-t border-foreground/10 px-1 pt-3 md:px-1.5">

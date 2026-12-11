@@ -118,3 +118,17 @@ export function deskFeedbackFrom(project: ProfileSource): string {
   const p = parseProfile(project.product_profile);
   return p ? `Feedback from ${p.audience}` : "Feedback";
 }
+
+/**
+ * How far setup is, for the sidebar and the first-run Desk: the steps that ask for something (not the welcome or the
+ * last page), how many are done, whether every required one is, and the step Start here would open on.
+ */
+export function setupSummary(steps: SetupStep[]): { done: number; total: number; complete: boolean; next: SetupStepKey } {
+  const counted = steps.filter((s) => s.key !== "intro" && s.key !== "done");
+  return {
+    done: counted.filter((s) => s.done).length,
+    total: counted.length,
+    complete: counted.every((s) => s.optional || s.done),
+    next: startStep(steps),
+  };
+}

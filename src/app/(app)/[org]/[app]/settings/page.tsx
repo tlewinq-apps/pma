@@ -56,7 +56,9 @@ export default async function SettingsPage(props: PageProps<"/[org]/[app]/settin
   const cards = demo ? [] : await toolCards(p);
   const live = (tool: string) => cards.some((c) => c.tool === tool && c.state === "connected");
   const widgetSources = demo ? 0 : (await serviceDb().from("sources").select("id", { count: "exact", head: true }).eq("project_id", p.id).eq("kind", "widget")).count ?? 0;
-  return <PageTransition><div className="mx-auto max-w-3xl space-y-6 p-6"><h1 className="text-3xl font-semibold">Settings</h1>
+  return <PageTransition><div className="mx-auto max-w-3xl space-y-6 p-6"><div className="flex flex-wrap items-baseline justify-between gap-3"><h1 className="text-3xl font-semibold">Settings</h1>
+      {/* Once setup is done the sidebar drops Start here; the guide stays one click away from here. */}
+      {!demo && <Link href={`${base}/welcome`} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Setup guide</Link>}</div>
     <section className="flex flex-wrap items-center justify-between gap-3 surface p-5">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">Company</h2>
