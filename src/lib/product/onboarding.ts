@@ -36,6 +36,8 @@ export type SetupTools = Partial<Record<"sentry" | "posthog" | "granola" | "marv
 /** The tools "Your tools" offers, in the order their screens follow it. */
 export const PICKABLE_TOOLS = ["slack", "sentry", "posthog", "granola", "marver"] as const;
 export type PickableTool = (typeof PICKABLE_TOOLS)[number];
+/** Tools every company connects: their screen is always in the walk, and setup isn't complete without them. */
+export const REQUIRED_TOOLS: readonly PickableTool[] = ["sentry"];
 const TOOL_LABEL: Record<PickableTool, string> = { slack: "Slack", sentry: "Sentry", posthog: "PostHog", granola: "Granola", marver: "Marver" };
 
 /** The cookie that keeps an app's picks from "Your tools", so its screens stay in the walk across visits. */
@@ -54,8 +56,8 @@ export function parsePickedTools(v: string | null | undefined): PickableTool[] |
 /**
  * The steps for an app, grouped in the order the work depends on. Basics: the repository (PMA reads the code), the
  * Claude key (everything runs on it), then the product description (drafted from that code, which needs both). Connect
- * your tools: "Your tools" asks which ones the team uses, and each picked one gets its own screen after it, all
- * optional: Slack (feedback in, issue cards out), Sentry (crashes and user feedback), PostHog (errors and rage clicks,
+ * your tools: "Your tools" asks which ones the team uses, and each picked one gets its own screen after it. Sentry is
+ * required (REQUIRED_TOOLS), so its screen is always there; the rest are optional: Slack (feedback in, issue cards out), Sentry (crashes and user feedback), PostHog (errors and rage clicks,
  * so urgency counts real people), Granola (call notes), Marver (the design canvas mock-ups are drawn on). A tool that
  * is already connected keeps its screen whatever was picked, and so does one named in the URL (an OAuth hand-off
  * comes back to its own screen). Get going: the first feedback (already done when a tool brought some in), the team,
@@ -75,14 +77,14 @@ export function setupSteps(s: OnboardingState, opts: { demo?: boolean; tools?: S
   }
   const connected: Record<PickableTool, boolean> = { slack: s.slack, sentry: !!t.sentry, posthog: !!t.posthog, granola: !!t.granola, marver: !!t.marver };
   const picked = new Set(opts.picked ?? []);
-  const shown = PICKABLE_TOOLS.filter((k) => picked.has(k) || connected[k]);
+  const shown = PICKABLE_TOOLS.filter((k) => REQUIRED_TOOLS.includes(k) || picked.has(k) || connected[k]);
   return [
     { key: "intro", label: "Welcome", section: "Basics", optional: false, done: started },
     { key: "github", label: "Repository", section: "Basics", optional: false, done: s.repo },
     { key: "claude", label: "Claude", section: "Basics", optional: false, done: s.claude },
     { key: "product", label: "Product", section: "Basics", optional: false, done: s.profile },
-    { key: "tools", label: "Your tools", section: "Connect your tools", optional: true, done: opts.picked != null || shown.length > 0 },
-    ...shown.map((k) => ({ key: k, label: TOOL_LABEL[k], section: "Connect your tools" as const, optional: true, done: connected[k] })),
+    { key: "tools", label: "Your tools", section: "Connect your tools", optional: true, done: opts.picked != null || PICKABLE_TOOLS.some((k) => picked.has(k) || connected[k]) },
+    ...shown.map((k) => ({ key: k, label: TOOL_LABEL[k], section: "Connect your tools" as const, optional: !REQUIRED_TOOLS.includes(k), done: connected[k] })),
     { key: "feedback", label: "Feedback", section: "Get going", optional: false, done: s.feedback },
     { key: "team", label: "Team", section: "Get going", optional: true, done: s.team },
     { key: "done", label: "Done", section: "Get going", optional: false, done: false },
