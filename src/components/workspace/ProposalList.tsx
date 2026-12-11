@@ -13,6 +13,7 @@ import { Section } from "./EvidencePanel";
 import { mockupStatus } from "./DraftPanel";
 import { HandoffButton } from "./HandoffButton";
 import { CONNECT_REPO_TO_DRAW } from "@/lib/drafts/codeMockup";
+import { buildHandoffTask, handoffFilename, handoffInputFor } from "@/lib/handoff/task";
 
 type Props = {
   d: IssueDetail; stage: Stage; me: string | null; busy: string | null; error: string | null; generating: boolean;
@@ -23,6 +24,9 @@ type Props = {
   /** The drafted proposal's mock-up (DraftPanel), shown inside that proposal. */
   mockup: React.ReactNode;
   onImplement: (solutionId: string) => void; onGenerate: () => void; onEditingChange: (editing: boolean) => void;
+  /** A public demo visitor: writing and editing proposals plays out in the browser (lib/demo/sim.ts) instead of saving,
+   *  and Copy task for Claude Code builds the task here. */
+  demo?: ((method: string, path: string, body: Record<string, unknown> | null) => { error: string | null; id?: string }) | null;
 };
 type Editing = { target: string; notice?: string } | null; // target: a solution id, or "new" for Write your own
 
@@ -33,7 +37,7 @@ type Editing = { target: string; notice?: string } | null; // target: a solution
  * recommended one, then the rest as rows. Every proposal can be edited in place, and the PM can write their own. One
  * form is open at a time, and unsaved work is never silently thrown away.
  */
-export function ProposalList({ d, stage, me, busy, error, generating, locked, writing, mockup, onImplement, onEditingChange, onGenerate }: Props) {
+export function ProposalList({ d, stage, me, busy, error, generating, locked, writing, mockup, onImplement, onEditingChange, onGenerate, demo = null }: Props) {
   const router = useRouter();
   const drafted = d.draft?.solution_id ?? null;
   const [picked, setPicked] = useState<string | null>(null);
@@ -59,6 +63,7 @@ export function ProposalList({ d, stage, me, busy, error, generating, locked, wr
   const flashSaved = (id: string) => { setSavedId(id); clearTimeout(savedTimer.current); savedTimer.current = setTimeout(() => setSavedId(null), 2200); };
 
   async function send(method: string, path: string, body?: object): Promise<{ error: string | null; id?: string }> {
+    if (demo) { await new Promise((r) => setTimeout(r, 300)); return demo(method, path, (body ?? null) as Record<string, unknown> | null); }
     try {
       const res = await fetch(`/api/issues/${d.id}/solutions${path}`, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
       const j = (await res.json().catch(() => ({}))) as { error?: string; id?: string };
@@ -66,7 +71,7 @@ export function ProposalList({ d, stage, me, busy, error, generating, locked, wr
     } catch { return { error: "Couldn't reach PMA. Check your connection and try again." }; }
   }
   // PMA names a one-box proposal a few seconds after it's saved; refresh once more to pick the name up.
-  const refreshForName = () => { router.refresh(); setTimeout(() => router.refresh(), 4000); };
+  const refreshForName = () => { if (demo) return; router.refresh(); setTimeout(() => router.refresh(), 4000); };
   const saveEdit = (id: string) => async (text: string) => {
     const r = await send("PATCH", `/${id}`, { text });
     if (r.error) return r.error;
@@ -82,10 +87,10 @@ export function ProposalList({ d, stage, me, busy, error, generating, locked, wr
   const remove = (id: string) => async () => {
     const r = await send("DELETE", `/${id}`);
     if (r.error) return r.error;
-    close(); router.refresh();
+    close(); if (!demo) router.refresh();
     return null;
   };
-  const restore = async (id: string) => { const r = await send("PATCH", `/${id}`, { restore: true }); if (!r.error) { flashSaved(id); router.refresh(); } };
+  const restore = async (id: string) => { const r = await send("PATCH", `/${id}`, { restore: true }); if (!r.error) { flashSaved(id); if (!demo) router.refresh(); } };
   // A customer app with a repository mocks up a proposal with no screens from its code (an approximate mock-up); without
   // one it can't yet. The demo's unmapped proposals keep their sentence.
   const customer = d.project.kind !== "demo";
@@ -199,12 +204,13 @@ export function ProposalList({ d, stage, me, busy, error, generating, locked, wr
         ) : ordered.map(card)}
       </div>
       {(error ?? notice) && <p role="alert" className="text-sm text-[var(--stage-failed)]">{error ?? notice}</p>}
-      {/* A customer app hands the chosen proposal to its engineers; the demo keeps its mock-up flow as it was. Once its
-          mock-up is approved, the hand-off lives in the mock-up's build panel instead. Beside a mock-up it drops its
-          explanation line, so the page keeps to one screen. */}
-      {d.project.kind !== "demo" && handoff && !editing && !(handoff.id === drafted && (stage === "ready_to_build" || stage === "shipped")) && (
+      {/* The chosen proposal, handed to engineers as a task for Claude Code. Once its mock-up is approved, the hand-off
+          lives in the mock-up's build panel instead. Beside a mock-up it drops its explanation line, so the page keeps to
+          one screen. A demo visitor's task is built here, from the proposal as they see it. */}
+      {handoff && !editing && !(handoff.id === drafted && (stage === "ready_to_build" || stage === "shipped")) && (
         <HandoffButton issueId={d.id} solutionId={handoff.id} title={handoff.title}
-          zip={handoff.id === drafted && d.draft?.status === "ready" && !!d.draft.after.length} hint={!mockup} onHandedOff={() => router.refresh()} />
+          local={demo ? { text: buildHandoffTask(handoffInputFor(d, { repo_full_name: d.project.repo_full_name, watched_branch: null }, handoff)), filename: handoffFilename(d.short_id) } : null}
+          zip={!demo && handoff.id === drafted && d.draft?.status === "ready" && !!d.draft.after.length} hint={!mockup} onHandedOff={() => router.refresh()} />
       )}
     </Section>
   );

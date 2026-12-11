@@ -4,7 +4,7 @@
 // a refresh clears it, as nothing was ever saved.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { IssueDetail } from "@/lib/queries/issueDetail";
-import { simulate, simulatePatch } from "@/lib/demo/sim";
+import { simulate, simulatePatch, simulateSolutions, withDemoProposals } from "@/lib/demo/sim";
 
 const states = new Map<string, IssueDetail>();
 const listeners = new Set<() => void>();
@@ -23,7 +23,7 @@ export const simulatedIssue = (id: string) => states.get(id) ?? null;
  */
 export function useDemoSim(server: IssueDetail, on: boolean, serverNow: number) {
   useSyncExternalStore(subscribe, () => version, () => 0);
-  const d = on ? states.get(server.id) ?? server : server;
+  const d = on ? states.get(server.id) ?? withDemoProposals(server) : server;
   const [clock, setClock] = useState(serverNow);
   const playing = useSyncExternalStore(subscribe, () => pending > 0, () => false);
   useEffect(() => {
@@ -51,5 +51,12 @@ export function useDemoSim(server: IssueDetail, on: boolean, serverNow: number) 
     set(server.id, r);
     return null;
   };
-  return { d, now: on ? Math.max(serverNow, clock) : serverNow, run, patch };
+  /** Write your own, Edit, Restore and Remove on a proposal; the proposal list's own request, played here. */
+  const solutions = (method: string, path: string, body: Record<string, unknown> | null): { error: string | null; id?: string } => {
+    const r = simulateSolutions(d, method, path, body, Date.now());
+    if ("error" in r) return { error: r.error };
+    set(server.id, r.d);
+    return { error: null, id: r.id };
+  };
+  return { d, now: on ? Math.max(serverNow, clock) : serverNow, run, patch, solutions };
 }

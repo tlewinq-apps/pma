@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import type { IssueDetail } from "@/lib/queries/issueDetail";
-import { SIM_DRAFT_MS, SIM_FLOW, SIM_SIGN_IN, SIM_WRITE_MS, simulate, simulatePatch, type SimStep } from "@/lib/demo/sim";
+import { SIM_DRAFT_MS, SIM_FLOW, SIM_ME, SIM_SIGN_IN, SIM_WRITE_MS, nameOf, simulate, simulatePatch, simulateSolutions, withDemoProposals, type SimStep } from "@/lib/demo/sim";
+import { provenanceLabel } from "@/lib/proposals";
+import { buildHandoffTask, handoffInputFor } from "@/lib/handoff/task";
+import { GENERIC_PROFILE } from "@/lib/product/profile";
 import { DIAGNOSIS_RUN_MS, diagnosisState } from "@/lib/diagnosis/model";
 import { DEMO_MOCKUPS, SIM_FINDINGS, SIM_PROPOSALS } from "@/lib/demo/mockups.generated";
 import { stageOf } from "@/components/triage/views";
@@ -89,5 +92,54 @@ describe("the ready-made results", () => {
   it("give every issue left for a visitor a finding, and every issue without proposals some", () => {
     for (const key of WAITING_ON_FIRST_STEP) expect(SIM_FINDINGS[ISSUES.find((i) => i.key === key)!.title], key).toBeTruthy();
     for (const i of ISSUES.filter((x) => !x.solutions.length)) expect(SIM_PROPOSALS[i.title], i.key).toBeTruthy();
+  });
+});
+
+describe("the demo's proposals", () => {
+  it("offers a choice on every issue: two or more proposals, seeded or ready to write", () => {
+    for (const i of ISSUES) {
+      const n = i.solutions.length || (SIM_PROPOSALS[i.title]?.length ?? 0);
+      expect(n, i.title).toBeGreaterThanOrEqual(2);
+      expect(i.solutions.filter((s) => s.recommended).length, i.title).toBeLessThanOrEqual(1);
+    }
+  });
+  it("fills in seeded proposals a database seeded earlier is missing, once each and with one recommended", () => {
+    const d = withDemoProposals(issue({ solutions: [solution("s1", "Say what Restore found, with Retry", "plus/paywall", true)] }));
+    expect(d.solutions.map((s) => s.title)).toEqual(ISSUES.find((i) => i.title === "Restore purchase does nothing")!.solutions.map((s) => s.title));
+    expect(d.solutions.filter((s) => s.recommended)).toHaveLength(1);
+    expect(new Set(d.solutions.map((s) => s.id)).size).toBe(d.solutions.length);
+    expect(withDemoProposals(d)).toBe(d);
+    // An issue with none yet gets them when a visitor asks (simulate's propose), not before.
+    const none = issue({ solutions: [] });
+    expect(withDemoProposals(none)).toBe(none);
+  });
+  it("lets a visitor write their own, edit PMA's, restore it and remove their own", () => {
+    const ok = (r: ReturnType<typeof simulateSolutions>) => { if ("error" in r) throw new Error(r.error); return r; };
+    const added = ok(simulateSolutions(issue(), "POST", "", { text: "Ask them to sign in with the account they bought Plus on. Then retry." }, NOW));
+    const own = added.d.solutions.find((s) => s.id === added.id)!;
+    expect(own).toMatchObject({ title: "Ask them to sign in with the account they bought Plus on", origin: "pm", target_frames: ["plus/paywall"] });
+    expect(provenanceLabel(own, SIM_ME).label).toBe("Yours");
+    expect(added.d.activity[0].kind).toBe("proposal_added");
+
+    const edited = ok(simulateSolutions(added.d, "PATCH", "/s1", { text: "Say what Restore found." }, NOW)).d;
+    const s1 = edited.solutions.find((s) => s.id === "s1")!;
+    expect(s1).toMatchObject({ summary: "Say what Restore found.", title: "Say what Restore found, with Retry", has_original: true });
+    expect(provenanceLabel(s1, SIM_ME).label).toBe("Edited by you");
+    const restored = ok(simulateSolutions(edited, "PATCH", "/s1", { restore: true }, NOW)).d.solutions.find((s) => s.id === "s1")!;
+    expect(restored).toMatchObject({ summary: "Say what Restore found, with Retry, in short.", has_original: false, edited_at: null });
+
+    expect(simulateSolutions(edited, "DELETE", "/s1", null, NOW)).toHaveProperty("error");
+    expect(ok(simulateSolutions(edited, "DELETE", `/${added.id}`, null, NOW)).d.solutions.some((s) => s.id === added.id)).toBe(false);
+    expect(simulateSolutions(issue(), "POST", "", { text: "  " }, NOW)).toEqual({ error: "Write what you would do" });
+  });
+  it("names a visitor's proposal by its first sentence, kept short", () => {
+    expect(nameOf("Add a Retry button.\nIt should also log the failure.")).toBe("Add a Retry button");
+    expect(nameOf("When Restore finds nothing on this account, say which store account it checked and how to switch").length).toBeLessThanOrEqual(60);
+  });
+  it("builds Copy task for Claude Code from a visitor's own proposal", () => {
+    const d = issue({ project: { kind: "demo", repo_full_name: null, profile: GENERIC_PROFILE } as unknown as IssueDetail["project"] });
+    const md = buildHandoffTask(handoffInputFor(d, { repo_full_name: null, watched_branch: null }, { id: "x", title: "Sign in again", summary: "Ask for the account Plus was bought on.", tradeoffs: null }));
+    expect(md).toContain("Sign in again");
+    expect(md).toContain("PMA: ABC123");
   });
 });
