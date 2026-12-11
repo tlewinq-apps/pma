@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:public": "node --import tsx scripts/dev-public.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

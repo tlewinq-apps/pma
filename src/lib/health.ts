@@ -76,7 +76,7 @@ export function integrationRows(f: HealthFacts): HealthRow[] {
         : { name: "Design and drafting", state: "Simulated", detail: "The demo renderer draws schematic frames here.", fix: "Set DRAFT_BACKEND=mock to exercise the full contract, or connect a design repo and GITHUB_TOKEN." },
     publicUrl
       ? { name: "Public URL", state: "Live", detail: `Slack and GitHub call back to ${new URL(f.appUrl).host}.` }
-      : { name: "Public URL", state: "Missing", detail: "Slack and GitHub can't reach this app.", fix: "Deploy it, or run a tunnel and set APP_URL to its https address." },
+      : { name: "Public URL", state: "Missing", detail: "Slack and GitHub can't reach this app.", fix: "Deploy it, or on your own machine start it with npm run dev:public, which opens a free tunnel." },
     f.cron
       ? { name: "Scheduled jobs", state: "Live", detail: "Retries and Slack catch-up once a day (Vercel Hobby); priority aging and the digest once a day." }
       : { name: "Scheduled jobs", state: "Missing", detail: "Failed feedback isn't retried and the digest never goes out.", fix: "Set CRON_SECRET (Vercel sends it to the cron routes)." },
