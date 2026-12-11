@@ -172,6 +172,370 @@ export const SIM_PROPOSALS: Record<string, { title: string; summary: string; tra
   ]
 };
 
+/** Every seeded proposal, by issue title (scripts/demo/snapshot.ts), so the demo shows them all on a database seeded before some were added. */
+export const DEMO_SOLUTIONS: Record<string, { title: string; summary: string; tradeoffs: string; effort: "S" | "M" | "L"; risk: "low" | "medium" | "high"; recommended?: boolean; mode: "variant" | "round"; target_frames: string[] }[]> = {
+  "Restore purchase does nothing": [
+    {
+      "title": "Say what Restore found, with Retry",
+      "summary": "After Restore purchase, stay on the screen and say whether Plus came back, no purchase was found, or the store couldn't be reached, with Retry and a Contact support link.",
+      "tradeoffs": "Explains the failure but doesn't fix why the restore fails; diagnostics still need to find the cause.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "variant",
+      "target_frames": [
+        "plus/paywall"
+      ]
+    },
+    {
+      "title": "Name the account Restore checked",
+      "summary": "When Restore finds no purchase, say which store account it looked in and offer to sign in with the one Plus was bought on.",
+      "tradeoffs": "Fixes the common case of a new phone on a different account; does nothing when the store itself fails.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "plus/paywall"
+      ]
+    },
+    {
+      "title": "Restore on its own after sign-in",
+      "summary": "Check for Plus the first time a member signs in on a new phone, so most never need the Restore button.",
+      "tradeoffs": "Removes the step for most members; a silent check can still fail without anyone seeing it.",
+      "effort": "M",
+      "risk": "medium",
+      "mode": "variant",
+      "target_frames": [
+        "plus/paywall"
+      ]
+    }
+  ],
+  "Changing the race date resets training days": [
+    {
+      "title": "Keep every field when saving",
+      "summary": "Save only the field that changed, then show the saved goal, race date and training days before Continue returns to Today.",
+      "tradeoffs": "Adds a short confirmation to every edit.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "variant",
+      "target_frames": [
+        "onboarding/plan"
+      ]
+    },
+    {
+      "title": "Ask before changing training days",
+      "summary": "When a new race date would change the plan, list the training days that change and ask before saving.",
+      "tradeoffs": "Keeps runners in control, but adds a question to an edit that should just work.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "onboarding/plan"
+      ]
+    },
+    {
+      "title": "Undo after saving the plan",
+      "summary": "A short Undo bar after saving, which puts the goal, race date and training days back as they were.",
+      "tradeoffs": "A safety net, not a fix: the days still reset until someone presses Undo.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "onboarding/plan"
+      ]
+    }
+  ],
+  "Workout reminder arrives at the wrong time": [
+    {
+      "title": "Follow the phone's time zone",
+      "summary": "Re-schedule the workout reminder whenever the phone's time zone changes, and show the time zone under Send at.",
+      "tradeoffs": "Runners who want home time while travelling lose it unless there's a setting for it.",
+      "effort": "M",
+      "risk": "low",
+      "recommended": true,
+      "mode": "round",
+      "target_frames": [
+        "settings/reminders"
+      ]
+    },
+    {
+      "title": "Ask after a time zone change",
+      "summary": "When the phone's time zone changes, ask once whether reminders should follow it or keep home time.",
+      "tradeoffs": "Respects travellers who want home time; one more prompt after every trip.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "round",
+      "target_frames": [
+        "settings/reminders"
+      ]
+    },
+    {
+      "title": "Show the time zone under Send at",
+      "summary": "Name the time zone Send at uses, with a one-tap switch to the phone's.",
+      "tradeoffs": "Smallest change; runners still have to notice and fix it themselves.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "round",
+      "target_frames": [
+        "settings/reminders"
+      ]
+    }
+  ],
+  "Can't restart a finished challenge": [
+    {
+      "title": "Rematch button when it ends",
+      "summary": "When a challenge ends, a Rematch button starts the same challenge with the same friend for next week; a running rematch shows on the friend's row.",
+      "tradeoffs": "Friends who want a different challenge still go through the full setup.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "variant",
+      "target_frames": [
+        "challenge/head-to-head"
+      ]
+    },
+    {
+      "title": "Repeat every week",
+      "summary": "A Repeat every week switch when starting a challenge, so it starts again on its own until either friend turns it off.",
+      "tradeoffs": "No tap at all for regular rivals; challenges can keep running after people lose interest.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "challenge/head-to-head"
+      ]
+    },
+    {
+      "title": "Past challenges with Start again",
+      "summary": "Finished challenges stay in a Past list on the challenge screen, each with Start again.",
+      "tradeoffs": "Lets runners restart any old challenge, but it's one more list to scroll.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "challenge/head-to-head"
+      ]
+    }
+  ],
+  "No way to find past long runs": [
+    {
+      "title": "Workout type chips",
+      "summary": "Chips above Past workouts: All, Long run, Intervals, Easy run, Race.",
+      "tradeoffs": "Smallest change; runners still scroll within a type.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "round",
+      "target_frames": [
+        "workout/summary"
+      ]
+    },
+    {
+      "title": "Longest runs collection",
+      "summary": "A Long runs section that lists every run over 12 km, longest first.",
+      "tradeoffs": "Answers the request exactly, but only for long runs.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "round",
+      "target_frames": [
+        "workout/summary"
+      ]
+    },
+    {
+      "title": "Search workouts",
+      "summary": "A search box that matches notes, workout types and distances in past workouts.",
+      "tradeoffs": "Most flexible; more to build, and runners must know what to type.",
+      "effort": "M",
+      "risk": "medium",
+      "mode": "round",
+      "target_frames": [
+        "workout/summary"
+      ]
+    }
+  ],
+  "No race option is hidden": [
+    {
+      "title": "Ask about a race first",
+      "summary": "A Training for a race? switch at the top of the plan; turning it off hides Race date and offers a steady weekly plan instead.",
+      "tradeoffs": "One more control on the first screen of the plan.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "variant",
+      "target_frames": [
+        "onboarding/plan"
+      ]
+    },
+    {
+      "title": "Make Race date optional",
+      "summary": "Mark Race date optional, with a No race yet choice under it that builds a steady weekly plan.",
+      "tradeoffs": "Smallest change; runners without a race still read past a race question first.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "onboarding/plan"
+      ]
+    },
+    {
+      "title": "Two kinds of plan up front",
+      "summary": "Start the plan with two cards, Train for a race and Run regularly, each leading to its own short setup.",
+      "tradeoffs": "Clearest for both groups, but a new first screen to build and keep.",
+      "effort": "M",
+      "risk": "medium",
+      "mode": "variant",
+      "target_frames": [
+        "onboarding/plan"
+      ]
+    }
+  ],
+  "Starting a challenge takes too many taps": [
+    {
+      "title": "Recent friends on Today",
+      "summary": "Challenge a friend on Today opens a sheet of recent rivals, so a challenge is two taps away.",
+      "tradeoffs": "Fastest for regulars; still a sheet to scan.",
+      "effort": "M",
+      "risk": "low",
+      "recommended": true,
+      "mode": "round",
+      "target_frames": [
+        "today/index"
+      ]
+    },
+    {
+      "title": "Challenge on each friend's row",
+      "summary": "Each row in Friends starts this week's distance challenge straight away, skipping the challenge choice.",
+      "tradeoffs": "Removes a step; runners who want a different challenge lose the choice up front.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "round",
+      "target_frames": [
+        "friends/list"
+      ]
+    },
+    {
+      "title": "Remember the last challenge",
+      "summary": "Keep the challenge a runner picked last time and skip asking again.",
+      "tradeoffs": "Smallest change; saves one step only.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "challenge/head-to-head"
+      ]
+    }
+  ],
+  "Trial doesn't say it becomes yearly": [
+    {
+      "title": "Show the price after the trial",
+      "summary": "Under 7 days free: \"then $59.99 a year, charged on day 8\", and a reminder the day before the trial ends.",
+      "tradeoffs": "Some runners may not start the trial once the price is plain.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "variant",
+      "target_frames": [
+        "plus/paywall"
+      ]
+    },
+    {
+      "title": "Pick monthly or yearly first",
+      "summary": "Before the trial starts, let runners choose monthly or yearly, each with the price it becomes after the trial.",
+      "tradeoffs": "Honest and flexible; a monthly option may bring in less than yearly.",
+      "effort": "M",
+      "risk": "medium",
+      "mode": "variant",
+      "target_frames": [
+        "plus/paywall"
+      ]
+    },
+    {
+      "title": "Remind before the trial ends",
+      "summary": "A notification two days before the trial ends, with the yearly price and a link to cancel.",
+      "tradeoffs": "Fixes the surprise charge, but the Plus screen itself still doesn't say it.",
+      "effort": "S",
+      "risk": "low",
+      "mode": "variant",
+      "target_frames": [
+        "plus/paywall"
+      ]
+    }
+  ],
+  "Weekly training recap": [
+    {
+      "title": "This week recap on Today",
+      "summary": "On Sundays, a card at the top of Today with the week's distance against the goal, the longest run and next week's key workout.",
+      "tradeoffs": "Only seen by runners who open the app on Sunday.",
+      "effort": "M",
+      "risk": "low",
+      "recommended": true,
+      "mode": "round",
+      "target_frames": [
+        "today/index"
+      ]
+    },
+    {
+      "title": "Sunday evening push",
+      "summary": "A notification every Sunday evening with three lines about the week, opening the recap.",
+      "tradeoffs": "Reaches everyone with reminders on; easy to swipe away.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "round",
+      "target_frames": [
+        "settings/reminders"
+      ]
+    },
+    {
+      "title": "Week tab in Progress",
+      "summary": "A Week view in Progress that lays out all seven days with each run.",
+      "tradeoffs": "Most complete, but a new place to find.",
+      "effort": "L",
+      "risk": "medium",
+      "mode": "round",
+      "target_frames": [
+        "progress/stats"
+      ]
+    }
+  ],
+  "Keep the streak on rest days": [
+    {
+      "title": "Planned rest days keep the streak",
+      "summary": "Rest days in the plan count toward the streak automatically, and Streak at risk stays quiet on them.",
+      "tradeoffs": "Simplest for runners on a plan; does nothing for unplanned rest.",
+      "effort": "S",
+      "risk": "low",
+      "recommended": true,
+      "mode": "round",
+      "target_frames": [
+        "today/index"
+      ]
+    },
+    {
+      "title": "Streak freezes",
+      "summary": "Two freezes a month that a runner can use on any day, shown next to the streak on Today.",
+      "tradeoffs": "Covers unplanned rest too; a new thing to explain.",
+      "effort": "M",
+      "risk": "low",
+      "mode": "round",
+      "target_frames": [
+        "today/index"
+      ]
+    },
+    {
+      "title": "Weekly streak",
+      "summary": "Count weeks where the runner hit their training days instead of days in a row.",
+      "tradeoffs": "Fits training best, but changes what every runner's streak means.",
+      "effort": "L",
+      "risk": "medium",
+      "mode": "round",
+      "target_frames": [
+        "today/index"
+      ]
+    }
+  ]
+};
+
 /** What the first step finds on the demo issues seeded without one, by issue title. */
 export const SIM_FINDINGS: Record<string, { headline: string; facts: { label: string; text: string }[]; evidence: string[]; logging_added: string[] }> = {
   "Restore purchase does nothing": {

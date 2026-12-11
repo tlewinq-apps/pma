@@ -35,11 +35,13 @@ describe("demo snapshot", () => {
     expect(snap.issues.find((i) => i.key === "plan-days-reset")!.lane).toBe("quick_win");
   });
 
-  it("gives explore issues three options with exactly one recommended, and quick wins one", () => {
+  // Proposals come after an issue's first step, which writes three whatever the lane (lib/diagnosis/run.ts); only
+  // Write proposals on an undiagnosed quick win writes one.
+  it("gives every issue with proposals three, exactly one recommended", () => {
     for (const i of snap.issues) {
-      if (i.lane === "explore") expect(i.solutions).toHaveLength(3);
-      if (i.lane === "quick_win") expect(i.solutions).toHaveLength(1);
-      if (i.solutions.length) expect(i.solutions.filter((s) => s.recommended)).toHaveLength(1);
+      if (!i.solutions.length) continue;
+      expect(i.solutions, i.title).toHaveLength(3);
+      expect(i.solutions.filter((s) => s.recommended), i.title).toHaveLength(1);
     }
   });
 

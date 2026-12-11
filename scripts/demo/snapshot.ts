@@ -133,9 +133,11 @@ export const ISSUES: IssueSpec[] = [
       { source: "support-noah-kim", quote: "I tap Restore purchase, it spins for a second and then nothing happens. No message at all.", speakers: ["Noah Kim"], sentiment: -2, emotion: "frustrated", signals: { blocks_task: true } },
       { source: "support-noah-kim", quote: "No, nothing. It just goes back to the Plus screen like I never pressed it. It worked on my old phone.", speakers: ["Noah Kim"], sentiment: -1, emotion: "frustrated" },
     ],
-    // Shown after the diagnosis only when there's no model key to write fresh ones from it.
+    // Shown after the diagnosis; with a Claude key, the diagnosis writes three fresh ones from what it found.
     solutions: [
       { title: "Say what Restore found, with Retry", summary: "After Restore purchase, stay on the screen and say whether Plus came back, no purchase was found, or the store couldn't be reached, with Retry and a Contact support link.", tradeoffs: "Explains the failure but doesn't fix why the restore fails; diagnostics still need to find the cause.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["plus/paywall"] },
+      { title: "Name the account Restore checked", summary: "When Restore finds no purchase, say which store account it looked in and offer to sign in with the one Plus was bought on.", tradeoffs: "Fixes the common case of a new phone on a different account; does nothing when the store itself fails.", effort: "M", risk: "low", mode: "variant", target_frames: ["plus/paywall"] },
+      { title: "Restore on its own after sign-in", summary: "Check for Plus the first time a member signs in on a new phone, so most never need the Restore button.", tradeoffs: "Removes the step for most members; a silent check can still fail without anyone seeing it.", effort: "M", risk: "medium", mode: "variant", target_frames: ["plus/paywall"] },
     ],
   },
   {
@@ -149,7 +151,11 @@ export const ISSUES: IssueSpec[] = [
       { source: "widget-5", quote: "I moved my race to April and now my plan has me running every single day. I only run three days a week!", speakers: ["runner-4410"], sentiment: -2, emotion: "frustrated", signals: { data_loss: true } },
       { source: "review-jo-k", quote: "every time I change my race date it wipes the days I picked and I have to set them all again.", speakers: ["Jo K."], sentiment: -1, emotion: "frustrated", signals: { frequency_words: true, has_workaround: true } },
     ],
-    solutions: [{ title: "Keep every field when saving", summary: "Save only the field that changed, then show the saved goal, race date and training days before Continue returns to Today.", tradeoffs: "Adds a short confirmation to every edit.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["onboarding/plan"] }],
+    solutions: [
+      { title: "Keep every field when saving", summary: "Save only the field that changed, then show the saved goal, race date and training days before Continue returns to Today.", tradeoffs: "Adds a short confirmation to every edit.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["onboarding/plan"] },
+      { title: "Ask before changing training days", summary: "When a new race date would change the plan, list the training days that change and ask before saving.", tradeoffs: "Keeps runners in control, but adds a question to an edit that should just work.", effort: "S", risk: "low", mode: "variant", target_frames: ["onboarding/plan"] },
+      { title: "Undo after saving the plan", summary: "A short Undo bar after saving, which puts the goal, race date and training days back as they were.", tradeoffs: "A safety net, not a fix: the days still reset until someone presses Undo.", effort: "S", risk: "low", mode: "variant", target_frames: ["onboarding/plan"] },
+    ],
   },
   {
     key: "reminder-wrong-time", title: "Workout reminder arrives at the wrong time", type: "bug", job: "T02",
@@ -192,7 +198,11 @@ export const ISSUES: IssueSpec[] = [
     rubric: { severity: 3, clarity: 5, scope: "single_screen", reach: 0.7, rationale: { severity: "Setting it up again every week slows runners down and some stop bothering.", clarity: "The wanted restart and today's behaviour are both clear.", scope: "A Rematch action on one screen, shown on the friend's row." } },
     screens: [{ frame_id: "challenge/head-to-head", confidence: 0.9, evidence: "\"restart a challenge with the same friend\"" }],
     units: [{ source: "email", quote: "I'd love to restart a challenge with the same friend when it ends. Right now it disappears on Sunday night and I have to set it up from scratch every week.", speakers: ["Sam Rivera"], sentiment: -1, emotion: "neutral", signals: { frequency_words: true } }],
-    solutions: [{ title: "Rematch button when it ends", summary: "When a challenge ends, a Rematch button starts the same challenge with the same friend for next week; a running rematch shows on the friend's row.", tradeoffs: "Friends who want a different challenge still go through the full setup.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["challenge/head-to-head"] }],
+    solutions: [
+      { title: "Rematch button when it ends", summary: "When a challenge ends, a Rematch button starts the same challenge with the same friend for next week; a running rematch shows on the friend's row.", tradeoffs: "Friends who want a different challenge still go through the full setup.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["challenge/head-to-head"] },
+      { title: "Repeat every week", summary: "A Repeat every week switch when starting a challenge, so it starts again on its own until either friend turns it off.", tradeoffs: "No tap at all for regular rivals; challenges can keep running after people lose interest.", effort: "M", risk: "low", mode: "variant", target_frames: ["challenge/head-to-head"] },
+      { title: "Past challenges with Start again", summary: "Finished challenges stay in a Past list on the challenge screen, each with Start again.", tradeoffs: "Lets runners restart any old challenge, but it's one more list to scroll.", effort: "M", risk: "low", mode: "variant", target_frames: ["challenge/head-to-head"] },
+    ],
   },
   {
     key: "find-long-runs", title: "No way to find past long runs", type: "add_on", job: "T03",
@@ -212,7 +222,11 @@ export const ISSUES: IssueSpec[] = [
     rubric: { severity: 4, clarity: 5, scope: "single_screen", reach: 0.8, rationale: { severity: "A made-up race date gives a plan that peaks and tapers for nothing.", clarity: "Where the option is and what went wrong are both named.", scope: "Moving one choice on one screen." } },
     screens: [{ frame_id: "onboarding/plan", confidence: 0.93, evidence: "\"I couldn't find any way to say so\"" }],
     units: [{ source: "email", quote: "When I set up my plan I'm not training for any race, I just want to run three times a week, and I couldn't find any way to say so. I made up a race date in June, and only afterwards spotted the small link under the Continue button.", speakers: ["Sam Rivera"], sentiment: -1, emotion: "confused" }],
-    solutions: [{ title: "Ask about a race first", summary: "A Training for a race? switch at the top of the plan; turning it off hides Race date and offers a steady weekly plan instead.", tradeoffs: "One more control on the first screen of the plan.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["onboarding/plan"] }],
+    solutions: [
+      { title: "Ask about a race first", summary: "A Training for a race? switch at the top of the plan; turning it off hides Race date and offers a steady weekly plan instead.", tradeoffs: "One more control on the first screen of the plan.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["onboarding/plan"] },
+      { title: "Make Race date optional", summary: "Mark Race date optional, with a No race yet choice under it that builds a steady weekly plan.", tradeoffs: "Smallest change; runners without a race still read past a race question first.", effort: "S", risk: "low", mode: "variant", target_frames: ["onboarding/plan"] },
+      { title: "Two kinds of plan up front", summary: "Start the plan with two cards, Train for a race and Run regularly, each leading to its own short setup.", tradeoffs: "Clearest for both groups, but a new first screen to build and keep.", effort: "M", risk: "medium", mode: "variant", target_frames: ["onboarding/plan"] },
+    ],
   },
   {
     key: "challenge-steps", title: "Starting a challenge takes too many taps", type: "streamline", job: "F01",
@@ -243,7 +257,11 @@ export const ISSUES: IssueSpec[] = [
     rubric: { severity: 4, clarity: 5, scope: "copy", reach: 0.6, rationale: { severity: "An unexpected charge costs trust and invites refunds.", clarity: "The missing price and when it is charged are both named.", scope: "The price line on one screen." } },
     screens: [{ frame_id: "plus/paywall", confidence: 0.9, evidence: "\"nothing on the screen said it would turn into a yearly plan\"" }],
     units: [{ source: "email", quote: "nothing on the screen said it would turn into a yearly plan. I was charged $59.99 on day eight, which I wasn't expecting at all.", speakers: ["Sam Rivera"], sentiment: -2, emotion: "frustrated" }],
-    solutions: [{ title: "Show the price after the trial", summary: "Under 7 days free: \"then $59.99 a year, charged on day 8\", and a reminder the day before the trial ends.", tradeoffs: "Some runners may not start the trial once the price is plain.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["plus/paywall"] }],
+    solutions: [
+      { title: "Show the price after the trial", summary: "Under 7 days free: \"then $59.99 a year, charged on day 8\", and a reminder the day before the trial ends.", tradeoffs: "Some runners may not start the trial once the price is plain.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["plus/paywall"] },
+      { title: "Pick monthly or yearly first", summary: "Before the trial starts, let runners choose monthly or yearly, each with the price it becomes after the trial.", tradeoffs: "Honest and flexible; a monthly option may bring in less than yearly.", effort: "M", risk: "medium", mode: "variant", target_frames: ["plus/paywall"] },
+      { title: "Remind before the trial ends", summary: "A notification two days before the trial ends, with the yearly price and a link to cancel.", tradeoffs: "Fixes the surprise charge, but the Plus screen itself still doesn't say it.", effort: "S", risk: "low", mode: "variant", target_frames: ["plus/paywall"] },
+    ],
   },
   {
     key: "weekly-summary", title: "Weekly training recap", type: "new_feature", job: "T01",

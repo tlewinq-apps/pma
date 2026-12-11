@@ -58,6 +58,9 @@ export const DEMO_MOCKUPS: Record<string, { solution: string; frame_id: string; 
 /** Proposals for the demo issues seeded without any, by issue title. */
 export const SIM_PROPOSALS: Record<string, { title: string; summary: string; tradeoffs: string; effort: "S" | "M" | "L"; risk: "low" | "medium" | "high"; recommended?: boolean; target_frames: string[] }[]> = ${JSON.stringify(SIM_PROPOSALS, null, 2)};
 
+/** Every seeded proposal, by issue title (scripts/demo/snapshot.ts), so the demo shows them all on a database seeded before some were added. */
+export const DEMO_SOLUTIONS: Record<string, { title: string; summary: string; tradeoffs: string; effort: "S" | "M" | "L"; risk: "low" | "medium" | "high"; recommended?: boolean; mode: "variant" | "round"; target_frames: string[] }[]> = ${JSON.stringify(Object.fromEntries(ISSUES.filter((i) => i.solutions.length).map((i) => [i.title, i.solutions])), null, 2)};
+
 /** What the first step finds on the demo issues seeded without one, by issue title. */
 export const SIM_FINDINGS: Record<string, { headline: string; facts: { label: string; text: string }[]; evidence: string[]; logging_added: string[] }> = ${JSON.stringify(SIM_FINDINGS, null, 2)};
 `);

@@ -14,8 +14,10 @@ import { PULL_TASK_NOTE, pullTaskPrompt } from "@/lib/mcp/connect";
  * On an approved issue (`pull`), Copy Claude Code prompt sits beside them: a one-line prompt that has Claude Code pull
  * the same task through PMA's MCP server (lib/mcp). Copying the prompt isn't the hand-off; Claude Code's pull records it.
  */
-export function HandoffButton({ issueId, solutionId, title, zip = false, compact = false, hint = true, pull = null, onHandedOff }: {
+export function HandoffButton({ issueId, solutionId, title, zip = false, compact = false, hint = true, pull = null, local = null, onHandedOff }: {
   issueId: string; solutionId: string; title: string;
+  /** The public demo: the task, built in the browser. Copy and Download use it, and nothing is recorded. */
+  local?: { text: string; filename: string } | null;
   /** The proposal has a finished mock-up: Download task is a .zip with today.png, proposed.png and the layout code. */
   zip?: boolean;
   /** Smaller, without the explanation line: for handing it off again from the build panel. */
@@ -31,6 +33,7 @@ export function HandoffButton({ issueId, solutionId, title, zip = false, compact
   const [prompt, setPrompt] = useState<"idle" | "copied" | "refused">("idle");
   const url = `/api/issues/${issueId}/handoff?solution=${encodeURIComponent(solutionId)}`;
   const record = (via: "copy" | "download") => {
+    if (local) return;
     void fetch(`/api/issues/${issueId}/handoff`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ via, solution: solutionId }) })
       .then((r) => { if (r.ok) onHandedOff?.(); })
       .catch(() => {});
@@ -38,9 +41,13 @@ export function HandoffButton({ issueId, solutionId, title, zip = false, compact
   const copy = async () => {
     setState("busy");
     try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) { setState("failed"); return; }
-      const ok = await copyText(await res.text());
+      let text = local?.text ?? null;
+      if (text === null) {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) { setState("failed"); return; }
+        text = await res.text();
+      }
+      const ok = await copyText(text);
       setState(ok ? "copied" : "refused");
       if (ok) { record("copy"); setTimeout(() => setState((s) => (s === "copied" ? "idle" : s)), 2200); }
     } catch {
@@ -60,7 +67,7 @@ export function HandoffButton({ issueId, solutionId, title, zip = false, compact
           {state === "busy" ? <Loader2 aria-hidden className="size-4 animate-spin" /> : state === "copied" ? <Check aria-hidden className="size-4" /> : <ClipboardCopy aria-hidden className={compact ? "size-3.5" : "size-4"} />}
           {state === "copied" ? "Copied" : "Copy task for Claude Code"}
         </button>
-        <a href={zip ? `${url}&format=zip` : `${url}&download=1`} download onClick={() => record("download")}
+        <a href={local ? `data:text/markdown;charset=utf-8,${encodeURIComponent(local.text)}` : zip ? `${url}&format=zip` : `${url}&download=1`} download={local?.filename ?? true} onClick={() => record("download")}
           title={zip ? "A .zip with task.md, today.png, proposed.png and the mock-up's layout code" : "The task as a .md file"} className={linkClass}>
           <Download aria-hidden className="size-3.5" />Download task
         </a>

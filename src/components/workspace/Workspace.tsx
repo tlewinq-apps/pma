@@ -28,7 +28,7 @@ import { DraftPanel } from "./DraftPanel";
 import { DiagnosisPanel, screenLabel } from "./DiagnosisPanel";
 import { useApp } from "@/components/app/AppContext";
 import { useDemoSim } from "./useDemoSim";
-import { SIM_SIGN_IN } from "@/lib/demo/sim";
+import { SIM_ME, SIM_SIGN_IN } from "@/lib/demo/sim";
 
 type Nav = { id: string; title: string } | null;
 type Where = "proposals" | "draft" | "diagnosis";
@@ -241,8 +241,9 @@ export function Workspace({ d: served, now: servedNow, from, railLabel, prev, ne
           <hr className="border-border" />
           {d.type !== "bug" && d.diagnosis?.status === "done" && <FollowupPanel d={d} />}
           <ProposalList
-            d={d} stage={stage} me={me} busy={busy} error={error?.where === "proposals" ? error.msg : null} generating={waitingForProposals || busy === "generate"}
+            d={d} stage={stage} me={viewer ? SIM_ME : me} busy={busy} error={error?.where === "proposals" ? error.msg : null} generating={waitingForProposals || busy === "generate"}
             locked={locked} writing={writingFromDiagnosis} mockup={mockup} onImplement={implement} onGenerate={generate} onEditingChange={setEditingProposal}
+            demo={viewer ? sim.solutions : null}
           />
           <ReportersPanel d={d} />
           <ErrorLinksPanel tool="posthog" issueId={d.id} initial={posthog} />
