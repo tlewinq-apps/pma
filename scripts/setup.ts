@@ -420,7 +420,7 @@ async function main() {
   say("\n  npm run dev\n");
   if (slack) say(`For Slack, start it with npm run dev:public instead.\n`);
   say(`Then open ${APP_URL} and sign in with ${email} and your password${github ? " (or with GitHub)" : ""}. The Pacely demo is at ${APP_URL}/demo/pacely,`);
-  say(`and ${APP_URL}/no-company sets up your own company. To put PMA online for a team, see docs/self-hosting.md.`);
+  say(`and the app name at the top of the sidebar has "Set up your own company". Step by step: docs/getting-started.md.`);
 }
 
 main().catch((e) => {

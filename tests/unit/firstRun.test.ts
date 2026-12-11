@@ -10,6 +10,7 @@ import { setupSteps, setupSummary, type OnboardingState } from "@/lib/product/on
 import { FirstRunDesk } from "@/components/onboarding/FirstRunDesk";
 import { ClaudeNotice } from "@/components/onboarding/ClaudeNotice";
 import { SAMPLE_FEEDBACK } from "@/lib/product/firstRun";
+import { onlyDemo } from "@/lib/demo/publicDemo";
 
 const fresh: OnboardingState = { repo: false, claude: false, profile: false, slack: false, tools: 0, feedback: false, team: false };
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
@@ -79,4 +80,16 @@ describe("the Claude key notice", () => {
 it("labels the sample as a sample", () => {
   expect(SAMPLE_FEEDBACK.who).toMatch(/sample/i);
   expect(SAMPLE_FEEDBACK.where).toMatch(/sample/i);
+});
+
+describe("a company of your own beside the demo", () => {
+  const app = (slug: string, role: string) => ({ org: { slug }, role });
+  it("lets the demo's owner (your login on your own copy) make one", () => {
+    expect(onlyDemo([app("demo", "owner")])).toBe(true);
+  });
+  it("never a demo visitor, someone with a company already, or someone in none", () => {
+    expect(onlyDemo([app("demo", "viewer")])).toBe(false);
+    expect(onlyDemo([app("demo", "owner"), app("acme", "owner")])).toBe(false);
+    expect(onlyDemo([])).toBe(false);
+  });
 });
