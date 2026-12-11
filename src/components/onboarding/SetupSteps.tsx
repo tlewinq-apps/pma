@@ -17,7 +17,8 @@ import type { IssueType } from "@/lib/types";
 import { CHECKS } from "@/lib/diagnosis/checks";
 import { RAIL_LABEL, RAIL_ORDER } from "@/components/triage/format";
 import { TourStart } from "@/components/app/TourStart";
-import { setupDone, toolsUnlocked, type OnboardingState, type SetupStep, type SetupStepKey } from "@/lib/product/onboarding";
+import { setupDone, toolsUnlocked, type OnboardingState, type PickableTool, type SetupStep, type SetupStepKey } from "@/lib/product/onboarding";
+import { ToolPicker } from "./ToolPicker";
 import type { StepFrameProps } from "./SetupWizard";
 
 export const COMING_NEXT = [
@@ -41,6 +42,8 @@ export type StepContext = {
   sources: number; members: number; widgetSnippet: string; apiUrl: string;
   cards: ToolCard[]; flash: Flash; github: GithubView | null; githubFlash: GithubFlash; demo: DemoSlack | null;
   tour: { id: string; title: string; type: IssueType; auto: boolean } | null;
+  /** For Your tools: the app (its picks are kept per app), what was picked before, and what's connected already. */
+  appId: string; picked: PickableTool[] | null; connectedTools: Partial<Record<PickableTool, boolean>>;
 };
 
 type Content = Omit<StepFrameProps, "steps" | "current" | "path">;
@@ -131,6 +134,15 @@ export function stepContent(key: SetupStepKey, c: StepContext): Content {
       children: <ProfileEditor initial={c.profile} appName={c.appName} canEdit={c.canEdit} hasRepo={c.state.repo} />,
     };
 
+    case "tools": {
+      const back = c.steps[c.steps.findIndex((s) => s.key === "tools") - 1];
+      return {
+        title: "What else does your team use?", done, ownFooter: true,
+        lead: <>Pick the tools that already hold what people say about {c.appName}. Each one gets its own screen next; anything you skip waits in Settings.</>,
+        children: <ToolPicker appId={c.appId} path={c.path} back={`${c.path}?step=${back?.key ?? "intro"}`} picked={c.picked} connected={c.connectedTools} />,
+      };
+    }
+
     case "slack": {
       if (c.demo) return {
         title: "Join the Slack workspace", done: false,
@@ -206,7 +218,7 @@ export function stepContent(key: SetupStepKey, c: StepContext): Content {
     case "done": {
       const ready = c.demo || (setupDone(c.state) && c.state.feedback);
       return {
-        title: c.demo ? "Take the tour" : ready ? "You're set up" : "Almost there", done: false, finish: { label: "Go to the Desk", href: c.base },
+        title: c.demo ? "Take the tour" : ready ? "PMA is ready" : "Almost there", done: false, finish: { label: "Go to the Desk", href: c.base },
         lead: c.tour
           ? <>Walk one real issue, &ldquo;{c.tour.title}&rdquo;, from what someone said to a fix{c.demo ? " that ships" : ""}, on the real screens. You press the real buttons. About five minutes.</>
           : ready ? <>Feedback lands on the Desk, sorted and ranked. Open any issue and follow the line under its progress bar: it always says the next thing to do.</>
@@ -255,7 +267,7 @@ function FeedbackStep({ c }: { c: StepContext }) {
 }
 
 function DoneStep({ c }: { c: StepContext }) {
-  const listed = c.steps.filter((s) => s.key !== "intro" && s.key !== "done");
+  const listed = c.steps.filter((s) => s.key !== "intro" && s.key !== "done" && s.key !== "tools");
   return (
     <>
       {c.tour && <TourStart id={c.tour.id} title={c.tour.title} type={c.tour.type} auto={c.tour.auto} />}
