@@ -9,6 +9,9 @@ import { Bug, FileText, Frame, KeyRound, LineChart, Loader2, MessagesSquare } fr
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/components/app/AppContext";
 import type { ToolCard, ToolKey, ToolState } from "@/lib/connections/view";
+import { LocalDate } from "@/components/ui/LocalDate";
+
+const REFRESHED: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
 
 const ABOUT: Record<ToolKey, { name: string; icon: typeof KeyRound; what: string }> = {
   claude: { name: "Claude", icon: KeyRound, what: "PMA uses Claude on your own API key to read your feedback and code and to write proposals. Usage is billed to your company." },
@@ -372,7 +375,7 @@ function PostHogBody({ card, canEdit, returnTo, setNote }: BodyProps<"posthog">)
   }
   return (
     <>
-      {card.project && <p className="text-sm">Project <span className="font-medium text-foreground">{card.project}</span> on the {card.region === "eu" ? "EU" : "US"} cloud{card.auth === "key" ? ", with a personal API key" : ""}.{card.lastSync ? ` Refreshed ${new Date(card.lastSync).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.` : " The first numbers arrive shortly."}</p>}
+      {card.project && <p className="text-sm">Project <span className="font-medium text-foreground">{card.project}</span> on the {card.region === "eu" ? "EU" : "US"} cloud{card.auth === "key" ? ", with a personal API key" : ""}.{card.lastSync ? <> Refreshed <LocalDate at={card.lastSync} options={REFRESHED} />.</> : " The first numbers arrive shortly."}</p>}
       {canEdit && (
         <div className="flex flex-wrap gap-2">
           {card.state === "connected" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={refresh}>Refresh now</Button>}
@@ -426,7 +429,7 @@ function SentryBody({ card, canEdit, setNote }: BodyProps<"sentry">) {
   if (card.state === "off") return canEdit ? tokenForm(CONNECT.sentry) : null;
   return (
     <>
-      {card.project && <p className="text-sm">Project <span className="font-medium text-foreground">{card.project}</span>{card.org ? ` in ${card.org}` : ""}{card.selfHosted ? ", on your own Sentry" : ""}.{card.lastSync ? ` Refreshed ${new Date(card.lastSync).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.` : ""}</p>}
+      {card.project && <p className="text-sm">Project <span className="font-medium text-foreground">{card.project}</span>{card.org ? ` in ${card.org}` : ""}{card.selfHosted ? ", on your own Sentry" : ""}.{card.lastSync && <> Refreshed <LocalDate at={card.lastSync} options={REFRESHED} />.</>}</p>}
       {canEdit && card.state === "attention" && tokenForm("Connect again")}
       {canEdit && (
         <div className="flex flex-wrap gap-2">

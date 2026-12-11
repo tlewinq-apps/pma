@@ -4,6 +4,7 @@ import { KIND_LABEL, STATUS_GROUPS, filterSources, sourceKind, statusGroup, summ
 import { RetryButton } from "./RetryButton";
 import { RefreshWhileWorking } from "./RefreshWhileWorking";
 import { appHref } from "@/lib/links";
+import { LocalDate } from "@/components/ui/LocalDate";
 
 export type ReceivedRow = {
   id: string; raw_text: string; author: string | null; channel: string | null; kind: string; status: string;
@@ -56,7 +57,7 @@ export function ReceivedList({ rows, outcomes, filter, base }: { rows: ReceivedR
             <li key={r.id} className="flex items-start gap-3 p-3.5 text-sm transition-colors duration-200 hover:bg-muted/50">
               <Icon aria-label={KIND_LABEL[kind]} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <Link href={appHref(base, `/feedback/${r.id}`)} className="min-w-0 flex-1">
-                <p className="truncate"><span className="font-medium">{r.author ?? "Unknown"}</span><span className="text-muted-foreground"> · {name} · {new Date(r.occurred_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}{r.demo ? " · Sample" : ""}</span></p>
+                <p className="truncate"><span className="font-medium">{r.author ?? "Unknown"}</span><span className="text-muted-foreground"> · {name} · <LocalDate at={r.occurred_at} />{r.demo ? " · Sample" : ""}</span></p>
                 <p className={`mt-0.5 ${group === "needs_you" ? "text-tone-negative" : group === "working" ? "text-tone-caution" : "text-foreground/80"}`}>{summary}</p>
                 {r.raw_text.trim() && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{r.raw_text}</p>}
               </Link>
