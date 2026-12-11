@@ -25,6 +25,7 @@ import {
 } from "./lib/setup";
 import { publicAuthPatch, publicUrlProblem } from "./lib/public";
 import { registerGithubApp } from "./lib/github-app";
+import { browserLogin, storedToken } from "./lib/supabase-login";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENV_FILE = path.join(ROOT, ".env.local");
@@ -76,7 +77,7 @@ function api(token: string) {
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await res.text();
-    if (res.status === 401) throw new SetupError(`Supabase didn't accept that access token. Make a new one at ${TOKENS_PAGE}.`);
+    if (res.status === 401) throw new SetupError(`Supabase didn't accept the sign-in. Run setup again to sign in, or make a token at ${TOKENS_PAGE}.`);
     if (!res.ok) {
       let msg = text;
       try { msg = (JSON.parse(text) as { message?: string }).message ?? text; } catch { /* plain text */ }
@@ -84,6 +85,40 @@ function api(token: string) {
     }
     return (text ? JSON.parse(text) : undefined) as T;
   };
+}
+
+/** Whether Supabase takes this token (a saved sign-in can have expired or been revoked). */
+async function tokenWorks(token: string): Promise<boolean> {
+  const res = await fetch(`${API}/v1/projects`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+  return !!res?.ok;
+}
+
+/**
+ * The token for this run: SUPABASE_ACCESS_TOKEN; else a Supabase CLI sign-in already on this computer; else a browser
+ * sign-in now (supabase login, through npx); else, where that can't be read back, a pasted token as before.
+ */
+async function supabaseToken(): Promise<string> {
+  const env = process.env.SUPABASE_ACCESS_TOKEN?.trim();
+  if (env) return env;
+  const saved = storedToken();
+  if (saved && (await tokenWorks(saved))) { say("  Using your Supabase sign-in from this computer."); return saved; }
+  const interactive = !!process.stdin.isTTY && !YES;
+  if (interactive) {
+    say("Setup signs in to your Supabase account (free; make one at supabase.com if you haven't) to make the project.");
+    if (yes(await ask("Sign in to Supabase in your browser now? [Y/n] ", { fallback: "y" }))) {
+      say("  Supabase's sign-in opens in your browser. Approve it there, then type the short code it shows here.\n");
+      if (browserLogin()) {
+        const token = storedToken();
+        if (token && (await tokenWorks(token))) { say("\n  Signed in."); return token; }
+        say("\n  Signed in, but setup can't read the sign-in on this computer. Paste a token instead:");
+      } else {
+        say("\n  The browser sign-in didn't finish. Paste a token instead:");
+      }
+    }
+  }
+  say(`Make an access token at ${TOKENS_PAGE} (Generate new token), and paste it here.`);
+  say("Setup uses it for this run only and doesn't save it.");
+  return ask("Access token: ", { secret: true });
 }
 
 // ---------- the steps ----------
@@ -319,14 +354,9 @@ async function main() {
   say("This connects your copy of PMA to a free Supabase project (the database and sign-in), then makes your login and");
   say("loads the Pacely demo. It takes about three minutes.");
 
-  step(1, "Your Supabase access token");
-  let token = process.env.SUPABASE_ACCESS_TOKEN?.trim() ?? "";
-  if (!token) {
-    say(`Sign in at supabase.com (free), make a token at ${TOKENS_PAGE}, and paste it here.`);
-    say("Setup uses it for this run only and doesn't save it.");
-    token = await ask("Access token: ", { secret: true });
-  }
-  if (!token) throw new SetupError("Setup needs an access token.");
+  step(1, "Sign in to Supabase");
+  const token = await supabaseToken();
+  if (!token) throw new SetupError("Setup needs to sign in to Supabase.");
   const call = api(token);
 
   step(2, "Your Supabase project");

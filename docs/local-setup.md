@@ -4,7 +4,7 @@ The [README](../README.md) has the five commands. This page is everything around
 
 ## What `npm run setup` does
 
-`npm run setup` asks for a Supabase access token (make one at [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens); setup uses it for that run only and doesn't save it). It then lets you pick one of your projects or makes a new free one, and does the rest:
+`npm run setup` signs you in to Supabase first. It uses a sign-in from Supabase's own CLI if this computer has one; otherwise it runs `supabase login` (through npx, nothing to install), which opens your browser, and reads the sign-in back from the system's password store. Where it can't (Windows, or a locked keyring) it asks for an access token from [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) instead. `SUPABASE_ACCESS_TOKEN` skips all of this. The token is used for that run only; setup doesn't write it into the project. It then lets you pick one of your projects or makes a new free one, and does the rest:
 
 - writes `.env.local` with the project's address and keys,
 - builds the database from `supabase/migrations`,

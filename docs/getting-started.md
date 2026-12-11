@@ -22,53 +22,47 @@ npm install
 
 `npm install` takes a minute or two.
 
-## 2. Make a Supabase access token
-
-Setup uses this token once, to create the database for you. It doesn't save it.
-
-1. Sign in at [supabase.com](https://supabase.com).
-2. Open [Account > Access Tokens](https://supabase.com/dashboard/account/tokens) and click **Generate new token**. Name it anything, such as "PMA setup".
-3. Copy the token. You'll paste it in the next step.
-
-## 3. Run setup
+## 2. Run setup
 
 ```bash
 npm run setup
 ```
 
-Setup asks a few questions in the terminal. Here is what each one means:
+Setup asks a few questions in the terminal. First it signs you in to Supabase: press Enter, your browser opens Supabase's sign-in, click **Authorize**, and type the short code the page shows back into the terminal. If you've used Supabase's own tools on this computer before, it skips this and says so.
+
+Here is what each question means:
 
 | Question | What to answer |
 | --- | --- |
-| **Access token** | Paste the token from step 2. It doesn't show as you paste; that's normal. |
+| **Sign in to Supabase in your browser now?** | Press Enter (yes). Approve in the browser, then type the code it shows. |
 | **Which one?** (your Supabase projects) | `n` to make a new free project (recommended), or the number of an empty project of yours. |
 | **Which organization / Nearest region** | Only for a new project. Press Enter for the defaults, or pick the region closest to you. |
 | **Claude API key** (optional) | Press Enter to skip. A key here only lets the Pacely demo draw mock-ups; your own company's key goes in PMA later. |
 | **Email** and **password** | The login you'll use for your copy of PMA. Any email works; nothing is sent to it. |
 | **Set up "Continue with GitHub"?** | `n` for now. Email and password work. |
 | **Register the GitHub App?** | `y` if you'll connect a private repository or want **Build it** to open pull requests. A page opens on GitHub; click **Create GitHub App**. Otherwise `n`. |
-| **Will you connect Slack on this machine?** | `n` unless you want Slack now (see step 7). |
+| **Will you connect Slack on this machine?** | `n` unless you want Slack now (see step 6). |
 
 Setup then builds the database, loads Pacely (a sample app with feedback already sorted) and writes everything into a file called `.env.local` in this folder. It ends with **Done**.
 
 Running setup again later is safe: it skips what's already done.
 
-## 4. Start PMA
+## 3. Start PMA
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in with the email and password from step 3. Keep the terminal open while you use PMA: closing it stops PMA.
+Open [http://localhost:3000](http://localhost:3000) and sign in with the email and password from step 2. Keep the terminal open while you use PMA: closing it stops PMA.
 
 You land on **Pacely's Desk**: feedback from a running app's users, already sorted into issues. Open an issue to see its diagnosis, proposals and mock-up. Nothing you do here touches your own data.
 
-## 5. Set up your own company
+## 4. Set up your own company
 
 1. In the sidebar, click the app name at the top (**Pacely · PMA Demo**), then **Set up your own company**.
 2. Type your company's name and press Enter, then your first app's name and press Enter.
 3. **Start here** opens, one step per screen:
-   - **Repository:** with the GitHub App from step 3, pick your app's repository from the list. Without it, use **connect a public repository by name** on that screen. A private repository needs the GitHub App (run `npm run github:app -- dev` now, then restart `npm run dev`).
+   - **Repository:** with the GitHub App from step 2, pick your app's repository from the list. Without it, use **connect a public repository by name** on that screen. A private repository needs the GitHub App (run `npm run github:app -- dev` now, then restart `npm run dev`).
    - **Claude key:** paste your key from [console.anthropic.com](https://console.anthropic.com). PMA checks it, then uses it for everything your company does.
    - **Product:** PMA drafts a short description of your app from its code. Check it and save.
    - **Your tools:** pick what your team uses (Slack, Sentry, PostHog, Granola, Marver). Each one you pick gets its own screen next; skip any of them.
@@ -77,13 +71,13 @@ You land on **Pacely's Desk**: feedback from a running app's users, already sort
 
 Switch between Pacely and your own app any time from the app name at the top of the sidebar.
 
-## 6. Add your first feedback
+## 5. Add your first feedback
 
 On your Desk, press **Try a sample** to add a made-up support call, or **Paste a real conversation** (a call transcript, a Slack thread, an email). Within a minute or two PMA splits it into single pieces of feedback and files them as issues on your Desk, the most urgent first.
 
 From an issue: run its first step (for a bug, Claude finds the cause in your code), pick a proposal, press **Mock it up**, approve it, and press **Build it** to have PMA open the pull request.
 
-## 7. Optional: connect your tools
+## 6. Optional: connect your tools
 
 | Tool | How |
 | --- | --- |
@@ -94,6 +88,7 @@ From an issue: run its first step (for a bug, Claude finds the cause in your cod
 
 ## If something goes wrong
 
+- **The browser sign-in doesn't work** (or setup says it can't read it on this computer, as on Windows): setup asks for an access token instead. Sign in at supabase.com, open [Account > Access Tokens](https://supabase.com/dashboard/account/tokens), click **Generate new token**, and paste it. It doesn't show as you paste; that's normal. Setup uses it for that run only.
 - **`npm run setup` says Node is too old:** install Node 22.18 or later (see *What you need*), then run `npm install` again.
 - **Port 3000 is in use:** another app is using it. Stop that app and run `npm run dev` again: PMA's sign-in is set up for `localhost:3000`.
 - **Feedback stays waiting:** your company needs its Claude key. The Desk shows a line saying so, with an **Add key** button; feedback added before the key is read once it's in.

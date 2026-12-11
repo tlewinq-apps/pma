@@ -42,7 +42,7 @@ npm run dev
 
 **New to this? Follow the [step-by-step guide](docs/getting-started.md)**: every question setup asks, and what to answer, in about 15 minutes.
 
-`npm run setup` asks for a Supabase access token, then picks one of your projects or makes a new free one. It writes `.env.local`, builds the database, makes your login and loads the Pacely demo. It also offers the optional connections (GitHub sign-in, the GitHub App, Slack); skip any of them and add them later. Running it again is safe.
+`npm run setup` signs you in to Supabase in your browser (or asks for an access token where it can't), then picks one of your projects or makes a new free one. It writes `.env.local`, builds the database, makes your login and loads the Pacely demo. It also offers the optional connections (GitHub sign-in, the GitHub App, Slack); skip any of them and add them later. Running it again is safe.
 
 Then open http://localhost:3000 and sign in. You start in the Pacely demo; the app name at the top of the sidebar has **Set up your own company**, which walks you through your repository, your Claude key and your tools.
 
