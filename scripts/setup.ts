@@ -360,6 +360,8 @@ async function main() {
   };
   if (!existing.APP_URL) values.APP_URL = APP_URL;
   if (!existing.DRAFT_BACKEND) values.DRAFT_BACKEND = "mock";
+  // The scheduled jobs (which the dev server runs itself, src/lib/localJobs.ts) and Build it's hand-offs check it.
+  if (!existing.CRON_SECRET) values.CRON_SECRET = randomBytes(24).toString("hex");
   if (!existing.ANTHROPIC_API_KEY && process.stdin.isTTY && !YES) {
     say("Optional: a Claude API key (console.anthropic.com) lets the demo draw mock-ups. Press Enter to skip; you can add");
     say("one later, and your own company's key goes in PMA itself.");
