@@ -133,7 +133,7 @@ export const ISSUES: IssueSpec[] = [
       { source: "support-noah-kim", quote: "I tap Restore purchase, it spins for a second and then nothing happens. No message at all.", speakers: ["Noah Kim"], sentiment: -2, emotion: "frustrated", signals: { blocks_task: true } },
       { source: "support-noah-kim", quote: "No, nothing. It just goes back to the Plus screen like I never pressed it. It worked on my old phone.", speakers: ["Noah Kim"], sentiment: -1, emotion: "frustrated" },
     ],
-    // Shown after the diagnosis only when there's no model key to write fresh ones from it.
+    // Shown after the diagnosis; with a Claude key, the diagnosis writes three fresh ones from what it found.
     solutions: [
       { title: "Say what Restore found, with Retry", summary: "After Restore purchase, stay on the screen and say whether Plus came back, no purchase was found, or the store couldn't be reached, with Retry and a Contact support link.", tradeoffs: "Explains the failure but doesn't fix why the restore fails; diagnostics still need to find the cause.", effort: "S", risk: "low", recommended: true, mode: "variant", target_frames: ["plus/paywall"] },
       { title: "Name the account Restore checked", summary: "When Restore finds no purchase, say which store account it looked in and offer to sign in with the one Plus was bought on.", tradeoffs: "Fixes the common case of a new phone on a different account; does nothing when the store itself fails.", effort: "M", risk: "low", mode: "variant", target_frames: ["plus/paywall"] },
