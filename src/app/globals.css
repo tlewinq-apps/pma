@@ -315,6 +315,25 @@ html { color-scheme: light; }
 .stagger > :nth-child(n + 7) { animation-delay: 360ms; }
 /* The progress rail's fill glides to the step you're on. */
 .setup-fill { transition: width 700ms var(--ease-smooth); }
+
+/* Start here and company setup take the whole window: cream with the ground's grain, and two soft lights (PMA blue
+   and a warm grey) drifting slowly behind the words. Headlines rise in a word at a time. */
+.setup-stage { position: fixed; inset: 0; z-index: 40; overflow-y: auto; isolation: isolate; background: var(--background); }
+.setup-stage-page { position: relative; min-height: 100dvh; isolation: isolate; background: var(--background); }
+.setup-stage::before, .setup-stage-page::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .17 0 0 0 0 .17 1.4 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.setup-light { position: fixed; z-index: -2; pointer-events: none; border-radius: 9999px; filter: blur(80px); }
+.setup-light-a { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: rgb(39 83 190 / 0.16); animation: setup-drift-a 26s ease-in-out infinite alternate; }
+.setup-light-b { width: 40vw; height: 40vw; right: -10vw; bottom: -16vw; background: rgb(150 138 118 / 0.2); animation: setup-drift-b 32s ease-in-out infinite alternate; }
+@keyframes setup-drift-a { to { transform: translate(14vw, 10vh) scale(1.15); } }
+@keyframes setup-drift-b { to { transform: translate(-12vw, -12vh) scale(1.1); } }
+.setup-word { display: inline-block; animation: setup-word 760ms var(--ease-smooth) both; }
+@keyframes setup-word { from { opacity: 0; transform: translateY(0.5em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+.setup-tile { transition: transform 260ms var(--ease-smooth), box-shadow 260ms var(--ease-smooth), background-color 200ms; }
+.setup-tile[aria-pressed="true"] { transform: translateY(-2px); }
+@media print { .setup-stage::before, .setup-stage-page::before, .setup-light { display: none; } }
 /* A connector plugged in: the tick pops in and draws itself, a ring and a few sparks go out, and Continue glows. */
 @keyframes setup-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes setup-draw { from { stroke-dashoffset: 24; } }
@@ -327,7 +346,7 @@ html { color-scheme: light; }
 .setup-spark { animation: setup-spark 700ms 160ms ease-out both; }
 .setup-glow { animation: setup-glow 1.1s 400ms ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) {
-  .stagger > *, .setup-pop, .setup-draw, .setup-ring, .setup-spark, .setup-glow { animation: none; }
+  .stagger > *, .setup-pop, .setup-draw, .setup-ring, .setup-spark, .setup-glow, .setup-word, .setup-light { animation: none; }
   .setup-fill { transition: none; }
 }
 

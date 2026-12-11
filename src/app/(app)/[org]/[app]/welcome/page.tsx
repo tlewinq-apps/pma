@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { cookies } from "next/headers";
 import { requireApp } from "@/lib/db/app";
 import { appHref } from "@/lib/links";
 import { listIssues } from "@/lib/queries/issues";
@@ -7,9 +8,9 @@ import { slackStatus } from "@/lib/slack/setup";
 import { slackInviteFor, slackIsMine } from "@/lib/slack/ownership";
 import { tourIssue } from "@/components/triage/views";
 import { PageTransition } from "@/components/app/PageTransition";
-import { SetupRail, StepFrame } from "@/components/onboarding/SetupWizard";
+import { SetupStage, StepFrame } from "@/components/onboarding/SetupWizard";
 import { stepContent, type DemoSlack } from "@/components/onboarding/SetupSteps";
-import { onboardingState, setupSteps, startStep, stepFrom } from "@/lib/product/onboarding";
+import { onboardingState, parsePickedTools, pickedToolsCookie, PICKABLE_TOOLS, setupSteps, startStep, stepFrom, type PickableTool } from "@/lib/product/onboarding";
 import { parseProfile } from "@/lib/product/profile";
 import { userDb } from "@/lib/db/server";
 import { env } from "@/lib/env";
@@ -22,8 +23,10 @@ import { githubView, type GithubView } from "@/lib/github/view";
 const MOVES = { "nav-forward": "page-forward", "nav-back": "page-back", default: "none" };
 
 /**
- * Start here, one step per screen (?step=<key>): the basics (repository, Claude key, product description), each tool
- * on its own screen (Slack, Sentry, PostHog, Granola, Marver), then the first feedback, the team and the tour. With no
+ * Start here, full screen, one step per screen (?step=<key>): the basics (repository, Claude key, product
+ * description), Your tools (which ones the team uses, kept in a cookie per app) and a screen for each picked or
+ * connected tool, then the first feedback, the team and the tour. A tool named in the URL keeps its screen, as an
+ * OAuth hand-off comes back to it. With no
  * step in the URL it opens on the first required step still to do. The demo app's repository, description, key and
  * tools are PMA's, so it walks the welcome, how feedback is sorted, joining the deployment's Slack and the tour. New
  * members land here after their first sign-in with ?tour=1, which opens the tour's step once there's an issue.
@@ -68,7 +71,10 @@ export default async function WelcomePage(props: PageProps<"/[org]/[app]/welcome
     claude, slack, tools: Object.values(tools).filter(Boolean).length,
   });
   const state = demo ? { ...counted, repo: true, profile: true } : counted;
-  const steps = setupSteps(state, { demo, tools });
+  const picked = parsePickedTools((await cookies()).get(pickedToolsCookie(project.id))?.value);
+  const asked = PICKABLE_TOOLS.find((t) => t === sp.step);
+  const walk: PickableTool[] | null = asked ? [...(picked ?? []), asked] : picked;
+  const steps = setupSteps(state, { demo, tools, picked: walk });
   const current = stepFrom(sp.step, steps) ?? startStep(steps, { demo, tour: sp.tour === "1", hasIssues: issues.length > 0 });
   const path = `${base}/welcome`;
   const first = tourIssue(issues);
@@ -84,15 +90,16 @@ export default async function WelcomePage(props: PageProps<"/[org]/[app]/welcome
     cards, flash: flashFrom(sp), github, githubFlash: githubFlashFrom(sp), demo: demoSlack,
     // The tour needs an issue to walk through, so a new app's first sign-in doesn't start it until feedback comes in.
     tour: first ? { id: first.id, title: first.title, type: first.type, auto: sp.tour === "1" && issues.length > 0 } : null,
+    appId: project.id, picked, connectedTools: { slack, ...tools },
   });
 
   return (
-    <PageTransition><div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <p className="mb-5 text-sm text-muted-foreground">Start here · Set up {project.name}</p>
-      <SetupRail steps={steps} current={current} path={path} />
-      <ViewTransition key={current} enter={MOVES} exit={MOVES} default="none">
-        <StepFrame steps={steps} current={current} path={path} {...content} />
-      </ViewTransition>
-    </div></PageTransition>
+    <PageTransition>
+      <SetupStage steps={steps} current={current} path={path} appName={project.name} exitHref={base}>
+        <ViewTransition key={current} enter={MOVES} exit={MOVES} default="none">
+          <StepFrame steps={steps} current={current} path={path} {...content} />
+        </ViewTransition>
+      </SetupStage>
+    </PageTransition>
   );
 }
