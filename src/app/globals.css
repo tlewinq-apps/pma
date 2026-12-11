@@ -327,6 +327,10 @@ html { color-scheme: light; }
 .setup-light { position: fixed; z-index: -2; pointer-events: none; border-radius: 9999px; filter: blur(80px); }
 .setup-light-a { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: rgb(39 83 190 / 0.16); animation: setup-drift-a 26s ease-in-out infinite alternate; }
 .setup-light-b { width: 40vw; height: 40vw; right: -10vw; bottom: -16vw; background: rgb(150 138 118 / 0.2); animation: setup-drift-b 32s ease-in-out infinite alternate; }
+/* The same light inside the page sheet (the first-run Desk): held in its box rather than the window. */
+.setup-light.in-sheet { position: absolute; z-index: -1; width: 520px; height: 520px; }
+.setup-light-a.in-sheet { left: -200px; top: -220px; }
+.setup-light-b.in-sheet { right: -200px; bottom: -240px; left: auto; top: auto; }
 @keyframes setup-drift-a { to { transform: translate(14vw, 10vh) scale(1.15); } }
 @keyframes setup-drift-b { to { transform: translate(-12vw, -12vh) scale(1.1); } }
 .setup-word { display: inline-block; animation: setup-word 760ms var(--ease-smooth) both; }

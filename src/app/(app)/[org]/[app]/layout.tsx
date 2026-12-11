@@ -7,6 +7,7 @@ import { LAST_APP_COOKIE, requireApp } from "@/lib/db/app";
 import { slackInviteFor } from "@/lib/slack/ownership";
 import { profileOf } from "@/lib/product/profile";
 import { DemoBanner } from "@/components/app/DemoBanner";
+import { setupProgress } from "@/lib/product/setupProgress";
 
 // The frame: the sidebar sits on the grained stone ground and the page is one raised sheet beside it. The sheet is the
 // scroll container, so its rounded edge stays put while the page scrolls. Nothing here may take a transform or filter:
@@ -18,7 +19,10 @@ export default async function AppLayout(props: LayoutProps<"/[org]/[app]">) {
   const value: AppValue = { orgSlug: ctx.org.slug, appSlug: ctx.project.slug, appId: ctx.project.id, base: ctx.base, role: ctx.role };
   // SLACK_INVITE_URL is the deployment's own workspace (the demo's). An app on a company's own workspace gets no Join
   // Slack link and no tour step for it (the Tour skips that step without an invite).
-  const invite = await slackInviteFor(ctx.project.id);
+  const [invite, progress] = await Promise.all([slackInviteFor(ctx.project.id), setupProgress({ ...ctx.project, org_id: ctx.org.id })]);
+  // The sidebar's Start here shows how far setup is (owners and admins, who can do it), and steps aside once it's done.
+  const canEdit = ctx.role === "owner" || ctx.role === "admin";
+  const setup = progress ? { done: progress.done, total: progress.total, complete: progress.complete, ring: canEdit } : null;
   // PMA's own feedback widget, reporting to whichever app PMA_FEEDBACK_WIDGET_KEY belongs to. Never the open
   // app's widget key: that would file PMA's feedback inside a customer's app.
   const widgetKey = process.env.PMA_FEEDBACK_WIDGET_KEY;
@@ -27,7 +31,7 @@ export default async function AppLayout(props: LayoutProps<"/[org]/[app]">) {
   return (
     <AppProvider value={value}>
       <div className="ground flex h-dvh overflow-hidden">
-        <Sidebar email={ctx.email} slackInvite={invite} />
+        <Sidebar email={ctx.email} slackInvite={invite} setup={setup} />
         <main id="sheet" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background shadow-sheet md:my-2 md:mr-2 md:rounded-2xl">{ctx.role === "viewer" && <DemoBanner />}{props.children}</main>
         {/* A demo visitor is anonymous: no email for Slack to know, so no Join Slack step. */}
         <Tour hasInvite={!!invite && ctx.role !== "viewer"} email={ctx.email || null} audience={{ one: profile.audience_one, many: profile.audience }} demo={ctx.role === "viewer"} />

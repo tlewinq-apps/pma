@@ -15,23 +15,26 @@ type AddResponse = {
   errors?: { name: string; error: string }[];
 };
 
+/** A conversation to start from: the first-run Desk's sample fills the paste box with it. */
+export type FeedbackSample = { text: string; who: string; where: string };
+
 /** Who / when / where: shared by every way of adding feedback. */
-export function ContextFields() {
+export function ContextFields({ who, where }: { who?: string; where?: string } = {}) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <input name="who" placeholder="Who said it" className="field w-40 px-2.5 py-1.5 outline-none" />
+      <input name="who" defaultValue={who} placeholder="Who said it" className="field w-40 px-2.5 py-1.5 outline-none" />
       <input name="when" type="date" aria-label="When" className="field px-2.5 py-1.5 outline-none" />
-      <input name="where" placeholder="Where (e.g. support call)" className="field w-52 px-2.5 py-1.5 outline-none" />
+      <input name="where" defaultValue={where} placeholder="Where (e.g. support call)" className="field w-52 px-2.5 py-1.5 outline-none" />
     </div>
   );
 }
 
 /** Paste text, or upload documents and screenshots. Both post to the app's sources route and land in the Received list. */
-export function DropZone({ mode }: { mode: "paste" | "files" }) {
+export function DropZone({ mode, sample = null }: { mode: "paste" | "files"; sample?: FeedbackSample | null }) {
   const router = useRouter();
   const { api } = useApp();
   const input = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(sample?.text ?? "");
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [lines, setLines] = useState<string[]>([]);
@@ -104,7 +107,7 @@ export function DropZone({ mode }: { mode: "paste" | "files" }) {
         </ul>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <ContextFields />
+        <ContextFields who={sample?.who} where={sample?.where} />
         <Button type="submit" disabled={busy || !ready} className="ml-auto">{busy ? "Adding…" : "Add feedback"}</Button>
       </div>
       {lines.length > 0 && <div className="space-y-0.5 text-xs">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>}
