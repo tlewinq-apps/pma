@@ -14,8 +14,8 @@ import { audienceWords, EMOTION_LABEL, EMOTION_TONE, SENTIMENT_LABEL, matchLabel
 import { ScoreColumns } from "./ScoreColumns";
 import { FlowPlacement } from "./FlowPlacement";
 import { useApp } from "@/components/app/AppContext";
+import { LocalDate } from "@/components/ui/LocalDate";
 
-const date = (at: string) => new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const SQUARE: Record<number, string> = { [-2]: "var(--tone-negative)", [-1]: "var(--tone-caution)", 0: "rgb(97 91 83 / 0.45)", 1: "rgb(42 112 70 / 0.6)", 2: "var(--tone-positive)" };
 const MAX_SQUARES = 6;
@@ -118,7 +118,7 @@ export function AnalysisPanel({ open, onOpenChange, d, a, placement }: { open: b
                             <span className="text-muted-foreground">{SENTIMENT_LABEL[Math.round(q.sentiment ?? 0)]}</span>
                           </p>
                           <blockquote className="font-heading text-[17px] leading-snug text-foreground/90">{q.quote}</blockquote>
-                          <Link href={href(`/feedback/${q.source_id}#piece-${q.id}`)} className="block text-[12px] text-muted-foreground hover:text-foreground">{[quoteSpeaker(q) ?? q.author ?? "Someone", q.channel, date(q.at)].filter(Boolean).join(", ")}</Link>
+                          <Link href={href(`/feedback/${q.source_id}#piece-${q.id}`)} className="block text-[12px] text-muted-foreground hover:text-foreground">{[quoteSpeaker(q) ?? q.author ?? "Someone", q.channel].filter(Boolean).join(", ")}{q.at && <>, <LocalDate at={q.at} /></>}</Link>
                         </li>
                       ))}
                     </ul>
@@ -132,7 +132,7 @@ export function AnalysisPanel({ open, onOpenChange, d, a, placement }: { open: b
                     <li key={p.name} className="grid grid-cols-[1fr_auto] gap-x-4 px-4 py-3">
                       <p className="min-w-0 text-[15px]"><span className="font-semibold">{p.name}</span>{p.role && <span className="text-muted-foreground">, {p.role}</span>}</p>
                       <p className="text-right text-[13px] tabular-nums text-muted-foreground">{p.pieces} {p.pieces === 1 ? "piece" : "pieces"}</p>
-                      <p className="col-span-2 mt-0.5 text-[13px] text-muted-foreground">{[...p.where].join(", ") || "Added by hand"}, last {date(p.last)}</p>
+                      <p className="col-span-2 mt-0.5 text-[13px] text-muted-foreground">{[...p.where].join(", ") || "Added by hand"}, last <LocalDate at={p.last} /></p>
                     </li>
                   ))}
                 </ul>

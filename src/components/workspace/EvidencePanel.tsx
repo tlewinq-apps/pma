@@ -6,6 +6,7 @@ import { PanelRightOpen } from "lucide-react";
 import { checkOf } from "@/lib/diagnosis/checks";
 import { Disclosure } from "@/components/ui/disclosure";
 import { cn } from "@/lib/utils";
+import { LocalDate } from "@/components/ui/LocalDate";
 
 export function Section({ title, children, aside, className }: { title: string; children: React.ReactNode; aside?: React.ReactNode; className?: string }) {
   return (
@@ -16,11 +17,10 @@ export function Section({ title, children, aside, className }: { title: string; 
   );
 }
 
-const date = (at: string) => new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const sentence = (s: string | null | undefined) => (s?.trim() ? s.trim().replace(/([^.!?])$/, "$1.") : "");
 
 /** "Jordan Lee, Support call, Oct 15". */
-const attribution = (q: DetailQuote) => [quoteSpeaker(q) ?? q.author ?? "Someone", q.channel, date(q.at)].filter(Boolean).join(", ");
+const attribution = (q: DetailQuote) => <>{[quoteSpeaker(q) ?? q.author ?? "Someone", q.channel].filter(Boolean).join(", ")}{q.at && <>, <LocalDate at={q.at} /></>}</>;
 
 /** The left half: what's wrong, the likely cause (or the diagnosed one), the way into Why it matters, and their words. */
 export function EvidencePanel({ d, onWhy, children }: { d: IssueDetail; onWhy: () => void; children?: React.ReactNode }) {
