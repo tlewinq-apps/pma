@@ -46,10 +46,12 @@ Then open http://localhost:3000 and sign in. Running setup again is safe: applie
 | Connector | On localhost |
 | --- | --- |
 | Claude, repository, Marver | Works: paste the key or name the repository in **Settings** |
-| Sentry, Granola, PostHog | Works: paste a token or key (PostHog's personal API key; *Sign in with PostHog* needs a public address). Without the 5-minute job a server runs, press **Refresh now** (Granola: **Check for new notes**) on the card for new data |
+| Sentry, Granola, PostHog | Works: paste a token or key (PostHog's personal API key; *Sign in with PostHog* needs a public address). New data arrives on its own while the dev server runs (below); **Refresh now** (Granola: **Check for new notes**) fetches it at once |
 | In-app widget, REST API, MCP server | Works |
 | Slack | Needs a public address: run `npm run dev:public` (below) |
 | Pull request merged → issue shipped | Needs a public address for GitHub's webhook |
+
+**Scheduled jobs on your own machine.** A server calls PMA's scheduled jobs from outside. On your machine the dev server (`npm run dev` or `npm run dev:public`) calls them itself while it runs: every 5 minutes it retries feedback that failed, picks up Build it runs and refreshes Sentry; once a day it ages priorities, catches up Granola, PostHog and Sentry, and posts the Slack digest where Slack is set up. The terminal shows a `[jobs]` line when they did something. They use `CRON_SECRET` from `.env.local`, which setup makes; set `PMA_LOCAL_JOBS=0` to turn them off.
 
 **Slack on your own machine.** Slack sends messages and button presses to PMA, so it has to reach your copy. Start PMA with `npm run dev:public` instead of `npm run dev`:
 
