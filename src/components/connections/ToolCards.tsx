@@ -198,7 +198,7 @@ function SlackBody({ card, canEdit, returnTo, setNote }: BodyProps<"slack">) {
       ? <a href={install} className="inline-flex h-9 w-fit items-center gap-2 btn-ink sheen px-4 text-sm font-medium">{CONNECT.slack}</a>
       : card.public
         ? <p className="text-sm text-muted-foreground">Slack isn&apos;t set up on this copy of PMA yet. Whoever runs it adds the Slack app: see Slack in docs/self-hosting.md.</p>
-        : <p className="text-sm text-muted-foreground">Slack needs this copy of PMA at a public https address, so Slack can reach it: deploy it, or run a tunnel and set APP_URL to its address. Then add the Slack app as docs/self-hosting.md describes.</p>;
+        : <p className="text-sm text-muted-foreground">Slack needs this copy of PMA at a public https address, so Slack can reach it. On your own machine, stop npm run dev and start npm run dev:public: it opens a free tunnel and sets up the Slack app with you. For a team, deploy PMA (docs/self-hosting.md).</p>;
   }
   // Removed from the workspace, or its token revoked: the only way on is to connect again.
   if (!card.reachable) {

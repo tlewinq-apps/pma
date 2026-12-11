@@ -8,6 +8,11 @@
 //   npm run setup -- --project <ref|new> [--name pma] [--org <slug>] [--region <code>] --email you@example.com [--reload-demo] [--yes]
 // GitHub sign-in is optional: setup offers it (or pass --github), and without prompts it reads PMA_GITHUB_CLIENT_ID and
 // PMA_GITHUB_CLIENT_SECRET.
+//
+// Last come the optional connections a copy on a laptop can have. The GitHub App (Build it, private repositories) is
+// registered in the browser, so it is offered only with prompts (or run npm run github:app -- dev). Slack needs a public
+// address: --slack (or yes to the question) lets GitHub sign-in work on any cloudflared quick tunnel, and
+// --public-url <https url> on an address of your own; then npm run dev:public runs PMA there and sets up the Slack app.
 import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync, execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -18,6 +23,8 @@ import {
   authPatch, githubAuthPatch, githubClientIdProblem, githubOAuthAppUrl, DEFAULT_PRIVILEGES_SQL, HAS_DEFAULT_PRIVILEGES_SQL, legacyKeys, mergeEnv, MIGRATION_HISTORY_SQL, migrationQuery,
   migrationsIn, parseEnv, passwordProblem, refFromUrl, type ApiKey, type AuthConfig,
 } from "./lib/setup";
+import { publicAuthPatch, publicUrlProblem } from "./lib/public";
+import { registerGithubApp } from "./lib/github-app";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENV_FILE = path.join(ROOT, ".env.local");
@@ -245,6 +252,63 @@ async function setUpGitHub(call: ReturnType<typeof api>, ref: string, on: boolea
   return true;
 }
 
+// ---------- optional connections ----------
+
+/**
+ * The GitHub App: what Build it commits with and how PMA reads a private repository. It is registered on the owner's
+ * own GitHub account in the browser (two clicks), so it is offered only with prompts. Its keys go to .env.local.
+ */
+async function setUpGitHubApp(existing: Record<string, string>): Promise<boolean> {
+  if (existing.GITHUB_APP_ID) { say(`  The GitHub App is set up (${existing.GITHUB_APP_SLUG || existing.GITHUB_APP_ID}).`); return true; }
+  if (!process.stdin.isTTY || YES) { say("  GitHub App: skipped. Register it later with npm run github:app -- dev."); return false; }
+  say("  The GitHub App lets PMA read private repositories and open pull requests with Build it. Public repositories");
+  say("  work without it.");
+  if (!yes(await ask("  Register it now? It takes a minute in the browser. [y/N] ", { fallback: "n" }))) {
+    say("  Skipped. Register it later with npm run github:app -- dev.");
+    return false;
+  }
+  const who = (process.env.USER || "you").replace(/[^A-Za-z0-9-]/g, "").slice(0, 20) || "you";
+  const name = (await ask(`  App name (unique across GitHub) [PMA local ${who}]: `, { fallback: `PMA local ${who}` })).slice(0, 34);
+  try {
+    const app = await registerGithubApp({
+      appUrl: APP_URL, name, webhook: false,
+      onReady: (page) => {
+        say(`  Opening ${page}: sign in to GitHub if asked, check the name, then click Create GitHub App.`);
+        say("  (If the name is taken, change it on GitHub's page.) Waiting for GitHub...");
+        if (process.platform === "darwin") spawnSync("open", [page]);
+      },
+    });
+    writeFileSync(ENV_FILE, mergeEnv(readFileSync(ENV_FILE, "utf8"), app.env), { mode: 0o600 });
+    say(`  Registered ${app.slug} and wrote its keys to .env.local. In PMA, connect a repository and choose it.`);
+    return true;
+  } catch (e) {
+    say(`  ${(e as Error).message} Register it later with npm run github:app -- dev.`);
+    return false;
+  }
+}
+
+/**
+ * Slack: it calls PMA, so PMA needs a public https address, which npm run dev:public gives it. Setup's part is the
+ * sign-in list: GitHub sign-in returns to <address>/auth/callback, which Supabase allows only when listed. Email sign-in
+ * works anywhere.
+ */
+async function setUpSlack(call: ReturnType<typeof api>, ref: string): Promise<boolean> {
+  const url = option("public-url")?.replace(/\/+$/, "");
+  if (url) { const problem = publicUrlProblem(url); if (problem) throw new SetupError(`--public-url: ${problem}`); }
+  let want = flag("slack") || !!url;
+  if (!want && process.stdin.isTTY && !YES) {
+    say("  Slack files feedback from a channel and posts a card for each issue. Slack has to reach PMA, so on this");
+    say("  machine PMA runs behind a free tunnel: npm run dev:public, in place of npm run dev.");
+    want = yes(await ask("  Will you connect Slack on this machine? [y/N] ", { fallback: "n" }));
+  }
+  if (!want) { say("  Slack: skipped. Everything else works on localhost; see Slack in the README to add it later."); return false; }
+  const patch = publicAuthPatch(await call<AuthConfig>("GET", `/v1/projects/${ref}/config/auth`), url);
+  if (patch) await call("PATCH", `/v1/projects/${ref}/config/auth`, patch);
+  say(`  Sign-in works on ${url ?? "the tunnel's address"} too. Start PMA with npm run dev:public${url ? ` -- --url ${url}` : ""}: it opens the tunnel`);
+  say("  and walks you through the Slack app the first time.");
+  return true;
+}
+
 // ---------- main ----------
 
 async function main() {
@@ -346,8 +410,13 @@ async function main() {
     say("  Kept as it is.");
   }
 
+  step(8, "Optional connections");
+  await setUpGitHubApp(parseEnv(readFileSync(ENV_FILE, "utf8")));
+  const slack = await setUpSlack(call, ref);
+
   say("\n\x1b[1mDone.\x1b[0m Start PMA:");
   say("\n  npm run dev\n");
+  if (slack) say(`For Slack, start it with npm run dev:public instead.\n`);
   say(`Then open ${APP_URL} and sign in with ${email} and your password${github ? " (or with GitHub)" : ""}. The Pacely demo is at ${APP_URL}/demo/pacely,`);
   say(`and ${APP_URL}/no-company sets up your own company. To put PMA online for a team, see docs/self-hosting.md.`);
 }
