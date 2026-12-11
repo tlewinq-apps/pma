@@ -301,7 +301,7 @@ async function setUpSlack(call: ReturnType<typeof api>, ref: string): Promise<bo
     say("  machine PMA runs behind a free tunnel: npm run dev:public, in place of npm run dev.");
     want = yes(await ask("  Will you connect Slack on this machine? [y/N] ", { fallback: "n" }));
   }
-  if (!want) { say("  Slack: skipped. Everything else works on localhost; see Slack in the README to add it later."); return false; }
+  if (!want) { say("  Slack: skipped. Everything else works on localhost; see Slack on your own machine in docs/local-setup.md to add it later."); return false; }
   const patch = publicAuthPatch(await call<AuthConfig>("GET", `/v1/projects/${ref}/config/auth`), url);
   if (patch) await call("PATCH", `/v1/projects/${ref}/config/auth`, patch);
   say(`  Sign-in works on ${url ?? "the tunnel's address"} too. Start PMA with npm run dev:public${url ? ` -- --url ${url}` : ""}: it opens the tunnel`);
