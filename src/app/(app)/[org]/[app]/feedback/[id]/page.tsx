@@ -19,6 +19,7 @@ import { PieceReading, type Piece } from "@/components/analysis/PieceReading";
 import type { IssueType } from "@/lib/types";
 import { PageTransition } from "@/components/app/PageTransition";
 import { profileOf } from "@/lib/product/profile";
+import { LocalDate } from "@/components/ui/LocalDate";
 
 /** Request time, read once per server render, for "last heard" in the issue readings. */
 const requestTime = () => Date.now();
@@ -76,7 +77,7 @@ export default async function SourceDetail(props: PageProps<"/[org]/[app]/feedba
       <Link href={appHref(base, "/feedback")} transitionTypes={["nav-back"]} className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden className="size-3 transition-transform duration-300 ease-smooth group-hover:-translate-x-0.5" />Add feedback</Link>
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">{s.author ?? "Unknown"}</h1>
-        <p className="text-sm text-muted-foreground">{[KIND_LABEL[kind], meta.filename ?? s.channel ?? "Added by hand", new Date(s.occurred_at).toLocaleDateString(undefined, { dateStyle: "medium" })].join(", ")}</p>
+        <p className="text-sm text-muted-foreground">{[KIND_LABEL[kind], meta.filename ?? s.channel ?? "Added by hand"].join(", ")}, <LocalDate at={s.occurred_at} options={{ dateStyle: "medium" }} /></p>
         <div className="flex items-center gap-3"><p className="text-[15px]">{summary}</p>{s.status === "failed" && <RetryButton id={s.id} />}</div>
       </header>
 

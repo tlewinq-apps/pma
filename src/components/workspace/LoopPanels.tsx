@@ -7,6 +7,7 @@ import { joinNames } from "@/components/triage/format";
 import type { IssueDetail } from "@/lib/queries/issueDetail";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Section } from "./EvidencePanel";
+import { LocalDate } from "@/components/ui/LocalDate";
 
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -43,7 +44,7 @@ function Questions({ d }: { d: IssueDetail }) {
   return (
     <div className="space-y-3 text-sm">
       <ol className="list-decimal space-y-1 pl-5 text-[15px]">{f.questions.map((q) => <li key={q}>{q}</li>)}</ol>
-      {asked.length > 0 && <p className="text-muted-foreground">Asked {joinNames(asked)} in Slack{f.asked_at ? ` on ${new Date(f.asked_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}. Their answers come back here as new feedback.</p>}
+      {asked.length > 0 && <p className="text-muted-foreground">Asked {joinNames(asked)} in Slack{f.asked_at && <> on <LocalDate at={f.asked_at} /></>}. Their answers come back here as new feedback.</p>}
       <div className="flex flex-wrap items-center gap-2">
         {toAsk.length > 0 && <Button type="button" size="sm" disabled={busy} onClick={ask}>{busy ? "Asking…" : `Ask ${joinNames(toAsk)} in Slack`}</Button>}
         <CopyButton text={f.questions.map((q) => `- ${q}`).join("\n")} label="Copy questions" />
