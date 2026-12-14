@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Activity, ArrowLeft, ArrowRight, Bug, Check, Hash, NotebookPen, PenTool } from "lucide-react";
-import { PICKABLE_TOOLS, pickedToolsCookie, type PickableTool } from "@/lib/product/onboarding";
+import { PICKABLE_TOOLS, pickedToolsCookie, REQUIRED_TOOLS, type PickableTool } from "@/lib/product/onboarding";
 import { stagePrimary } from "./SetupWizard";
 
 const TILES: Record<PickableTool, { name: string; what: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }> = {
@@ -18,7 +18,8 @@ const TILES: Record<PickableTool, { name: string; what: string; icon: React.Comp
 
 /** The tiles, then Back and Continue: Continue's place and words depend on what's picked, so this screen has its own footer. */
 export function ToolPicker({ appId, path, back, picked, connected }: { appId: string; path: string; back: string; picked: PickableTool[] | null; connected: Partial<Record<PickableTool, boolean>> }) {
-  const [chosen, setChosen] = useState<Set<PickableTool>>(() => new Set([...(picked ?? []), ...PICKABLE_TOOLS.filter((t) => connected[t])]));
+  // A required tool (Sentry) is always on: every company connects it.
+  const [chosen, setChosen] = useState<Set<PickableTool>>(() => new Set([...REQUIRED_TOOLS, ...(picked ?? []), ...PICKABLE_TOOLS.filter((t) => connected[t])]));
   const save = (next: Set<PickableTool>) => {
     document.cookie = `${pickedToolsCookie(appId)}=${PICKABLE_TOOLS.filter((t) => next.has(t)).join(",")}; path=/; max-age=31536000; samesite=lax`;
   };
@@ -26,7 +27,7 @@ export function ToolPicker({ appId, path, back, picked, connected }: { appId: st
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => save(chosen), []);
   const toggle = (t: PickableTool) => {
-    if (connected[t]) return;
+    if (connected[t] || REQUIRED_TOOLS.includes(t)) return;
     const next = new Set(chosen);
     if (next.has(t)) next.delete(t); else next.add(t);
     setChosen(next);
@@ -40,11 +41,11 @@ export function ToolPicker({ appId, path, back, picked, connected }: { appId: st
     <>
       <ul className="grid gap-3 sm:grid-cols-2">
         {PICKABLE_TOOLS.map((t, i) => {
-          const tile = TILES[t], on = chosen.has(t), locked = !!connected[t];
+          const tile = TILES[t], on = chosen.has(t), locked = !!connected[t], required = REQUIRED_TOOLS.includes(t);
           return (
             <li key={t} className="rise-in" style={{ animationDelay: `${380 + i * 70}ms` }}>
               <button
-                type="button" aria-pressed={on} onClick={() => toggle(t)} disabled={locked}
+                type="button" aria-pressed={on} onClick={() => toggle(t)} disabled={locked || required}
                 className={`setup-tile flex w-full items-start gap-4 rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${
                   on ? "bg-card shadow-[0_0_0_2px_var(--primary),0_14px_30px_-18px_rgb(34_70_168/0.55)]" : "bg-card/70 shadow-[0_0_0_1px_var(--border)] hover:bg-card hover:shadow-[0_0_0_1px_rgb(38_43_51/0.2)]"
                 } disabled:cursor-default`}
@@ -53,7 +54,7 @@ export function ToolPicker({ appId, path, back, picked, connected }: { appId: st
                   <tile.icon aria-hidden className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-lg font-semibold text-foreground">{tile.name}</span>
+                  <span className="flex items-baseline gap-2"><span className="font-heading text-lg font-semibold text-foreground">{tile.name}</span>{required && !locked && <span className="text-xs font-medium text-primary">Required</span>}</span>
                   <span className="mt-0.5 block text-sm text-muted-foreground">{tile.what}</span>
                 </span>
                 <span aria-hidden className={`mt-1 grid size-6 shrink-0 place-items-center rounded-full transition-all duration-300 ${on ? "scale-100 bg-primary text-primary-foreground" : "scale-90 shadow-[inset_0_0_0_1.5px_var(--border)]"}`}>

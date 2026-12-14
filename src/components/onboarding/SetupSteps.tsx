@@ -17,7 +17,7 @@ import type { IssueType } from "@/lib/types";
 import { CHECKS } from "@/lib/diagnosis/checks";
 import { RAIL_LABEL, RAIL_ORDER } from "@/components/triage/format";
 import { TourStart } from "@/components/app/TourStart";
-import { setupDone, toolsUnlocked, type OnboardingState, type PickableTool, type SetupStep, type SetupStepKey } from "@/lib/product/onboarding";
+import { toolsUnlocked, type OnboardingState, type PickableTool, type SetupStep, type SetupStepKey } from "@/lib/product/onboarding";
 import { ToolPicker } from "./ToolPicker";
 import type { StepFrameProps } from "./SetupWizard";
 
@@ -216,7 +216,8 @@ export function stepContent(key: SetupStepKey, c: StepContext): Content {
     };
 
     case "done": {
-      const ready = c.demo || (setupDone(c.state) && c.state.feedback);
+      // Ready once every required step is done: the basics, Sentry and the first feedback.
+      const ready = c.demo || c.steps.every((s) => s.key === "done" || s.optional || s.done);
       return {
         title: c.demo ? "Take the tour" : ready ? "PMA is ready" : "Almost there", done: false, finish: { label: "Go to the Desk", href: c.base },
         lead: c.tour
