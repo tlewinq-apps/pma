@@ -200,6 +200,7 @@ describe("filed reply", () => {
       .toBe("Filed.\n• Bugs: <https://acme.slack.com/archives/C1/p1|Pickup resets> (new)\n• Add-ons: <https://acme.slack.com/archives/C1/p1|Absence form>, now 4 people");
     expect(filedText({ status: "done", issues: [] })).toContain("Nothing to file");
     expect(filedText({ status: "failed", issues: [] })).toContain("couldn't read");
+    expect(filedText({ status: "failed", issues: [], waitingForKey: true })).toBe("Saved in PMA. It will be read as soon as your company adds its Claude API key, in Settings or on Start here.");
     expect(filedText({ status: "duplicate", issues: [] })).toBe("This is already in PMA.");
   });
 });
