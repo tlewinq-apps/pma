@@ -25,8 +25,8 @@ Every company brings its own Claude API key. PMA never spends anyone else's.
 | | What you get | What you need |
 | --- | --- | --- |
 | **[The demo](https://pma-assistant.vercel.app/explore)** | Pacely, a running app whose feedback is already sorted, diagnosed and mocked up. Click anything; nothing is saved. | Nothing |
-| **[Hosted](https://pma-assistant.vercel.app)** | Your own company on this site. Setup takes about five minutes: your Claude key, your GitHub repository, then the tools you use. | A GitHub account and a Claude API key |
-| **[On your machine](#run-it-yourself)** | Your own copy, on your own free Supabase project, with the Pacely demo loaded. | Node 22 and a free Supabase account |
+| **[Hosted](https://pma-assistant.vercel.app)** | Your own company on this site. Setup takes about five minutes: your Claude key, your GitHub repository, then the tools you use, Slack included. | A GitHub account and a Claude API key |
+| **[On your machine](#run-it-yourself)** | Your own copy, on your own free Supabase project, with the Pacely demo loaded. Everything except Slack ([why](#slack)). | Node 22 and a free Supabase account |
 
 ## Run it yourself
 
@@ -45,6 +45,13 @@ npm run dev
 `npm run setup` signs you in to Supabase in your browser (or asks for an access token where it can't), then picks one of your projects or makes a new free one. It writes `.env.local`, builds the database, makes your login and loads the Pacely demo. It also offers the optional connections (GitHub sign-in, the GitHub App, Slack); skip any of them and add them later. Running it again is safe.
 
 Then open http://localhost:3000 and sign in. You start in the Pacely demo; the app name at the top of the sidebar has **Set up your own company**, which walks you through your repository, your Claude key and your tools.
+
+### Slack
+
+> [!NOTE]
+> **Slack is only available on the live site, [pma-assistant.vercel.app](https://pma-assistant.vercel.app).** Slack has to send messages to PMA over the internet, and your own copy runs on your computer, where Slack can't reach it. Everything else works on your own copy. When setup asks about Slack, answer `n`.
+>
+> Advanced: to use Slack with your own copy anyway, you need your own Slack app and a public address for your computer. [local-setup.md](docs/local-setup.md#slack-on-your-own-machine) walks through it.
 
 **More:** [the step-by-step guide](docs/getting-started.md) · [what setup does, connectors, background jobs and Slack on your machine](docs/local-setup.md) · [putting a copy online for your team](docs/self-hosting.md)
 
