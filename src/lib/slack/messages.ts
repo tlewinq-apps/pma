@@ -207,8 +207,13 @@ export function catchUpSteps(stage: Stage, proposals: number, type: string = "bu
   return steps;
 }
 
-/** The reply under a message posted in #pma-feedback (or sent with the shortcut), once the pipeline has filed it. */
-export function filedText(r: { status: "done" | "failed" | "duplicate"; issues: { type: IssueType; title: string; link: string | null; created: boolean; people: number }[] }): string {
+/**
+ * The reply under a message posted in #pma-feedback (or sent with the shortcut), once the pipeline has filed it.
+ * `waitingForKey`: it failed only because the company has no Claude key yet. Saving one requeues it
+ * (requeueKeylessFeedback), and this reply is rewritten to "Filed" when it runs.
+ */
+export function filedText(r: { status: "done" | "failed" | "duplicate"; issues: { type: IssueType; title: string; link: string | null; created: boolean; people: number }[]; waitingForKey?: boolean }): string {
+  if (r.status === "failed" && r.waitingForKey) return "Saved in PMA. It will be read as soon as your company adds its Claude API key, in Settings or on Start here.";
   if (r.status === "failed") return "PMA couldn't read this one. It will try again in a few minutes.";
   if (!r.issues.length) return r.status === "duplicate" ? "This is already in PMA." : "Nothing to file: this reads as praise, a question or off-topic. It's kept in PMA under Add feedback.";
   const line = (i: (typeof r.issues)[number]) => {

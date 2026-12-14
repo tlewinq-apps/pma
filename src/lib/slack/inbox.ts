@@ -2,6 +2,7 @@
 // Feedback in from Slack: a message posted in an app's inbox channel, or any message sent with the Send shortcut.
 // It becomes a `slack` source on the normal pipeline, and the sender hears back where it was filed.
 import { serviceDb } from "@/lib/db/server";
+import { NO_COMPANY_KEY } from "@/lib/llm/client";
 import { enqueueSource } from "@/lib/ingest/enqueue";
 import { runSource } from "@/lib/pipeline/deps";
 import type { IssueType } from "@/lib/types";
@@ -64,10 +65,10 @@ async function filedIssues(sourceId: string): Promise<Parameters<typeof filedTex
  */
 export async function replyFiled(sourceId: string, reply: ReplyTo, status: "done" | "failed" | "duplicate"): Promise<void> {
   try {
-    const text = filedText({ status, issues: status === "failed" ? [] : await filedIssues(sourceId) });
-    if (reply.kind === "ephemeral") return respond(reply.responseUrl, ephemeral(text));
     const db = serviceDb();
-    const { data: src } = await db.from("sources").select("project_id").eq("id", sourceId).maybeSingle();
+    const { data: src } = await db.from("sources").select("project_id, error").eq("id", sourceId).maybeSingle();
+    const text = filedText({ status, issues: status === "failed" ? [] : await filedIssues(sourceId), waitingForKey: status === "failed" && src?.error === NO_COMPANY_KEY });
+    if (reply.kind === "ephemeral") return respond(reply.responseUrl, ephemeral(text));
     if (!src) return;
     const ref = `source:${sourceId}`;
     const placeholder = await getPost(db, src.project_id, ref);
